@@ -1,6 +1,10 @@
-import { IsDateString, IsInt, IsNumber, IsString, Min, MinLength } from "class-validator";
+import { IsDateString, IsInt, IsNumber, IsOptional, IsString, IsUUID, Min, MinLength } from "class-validator";
 
 export class CreateProjectDto {
+    @IsOptional()
+    @IsUUID('4')
+    id?: string;
+
     @IsString()
     @MinLength(2)
     name: string;

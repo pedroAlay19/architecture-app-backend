@@ -9,7 +9,8 @@ export const MESSAGES = {
     CREATED: 'Proyecto creado correctamente',
     LIST: 'Proyectos obtenidos correctamente',
     NOT_FOUND: 'Proyecto no encontrado',
-    FOUND: 'Proyecto encontrado exitosamente'
+    FOUND: 'Proyecto encontrado exitosamente',
+    ID_CONFLICT: 'El identificador del proyecto ya está en uso',
   },
   FILES: {
     XLSX_REQUIRED: 'Sube un archivo .xlsx válido en el campo "file"',
