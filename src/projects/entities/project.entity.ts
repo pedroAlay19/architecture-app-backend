@@ -31,7 +31,6 @@ export class Project {
     @Column({type: 'date'})
     estimatedEndDate: string;
 
-
     @Column({ type: 'decimal', precision: 14, scale: 2, transformer: decimalTransformer })
     totalBudget: number;
 
