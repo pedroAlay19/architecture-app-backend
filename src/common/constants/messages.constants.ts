@@ -10,6 +10,8 @@ export const MESSAGES = {
     LIST: 'Proyectos obtenidos correctamente',
     NOT_FOUND: 'Proyecto no encontrado',
     FOUND: 'Proyecto encontrado exitosamente',
+    UPDATED: 'Proyecto actualizado correctamente',
+    DELETED: 'Proyecto eliminado correctamente',
     ID_CONFLICT: 'El identificador del proyecto ya está en uso',
   },
   FILES: {

@@ -1,4 +1,4 @@
-import { Column, CreateDateColumn, Entity, ManyToOne, OneToMany, PrimaryGeneratedColumn } from "typeorm";
+import { Column, CreateDateColumn, DeleteDateColumn, Entity, ManyToOne, OneToMany, PrimaryGeneratedColumn, UpdateDateColumn } from "typeorm";
 import { User } from "../../auth/entities/user.entity";
 import { BudgetCategory } from "../../budget/entities/budget-category.entity";
 import { decimalTransformer } from "../../common/transformers/decimal.transformer";
@@ -40,6 +40,14 @@ export class Project {
 
     @CreateDateColumn()
     createdAt: Date;
+
+    // Se actualiza sola en cada cambio (también al borrar): es el cursor del sync incremental.
+    @UpdateDateColumn()
+    updatedAt: Date;
+
+    // Borrado lógico: con valor, el proyecto deja de aparecer en las consultas normales.
+    @DeleteDateColumn()
+    deletedAt: Date | null;
 
     @ManyToOne(
         () => User,

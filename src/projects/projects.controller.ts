@@ -1,6 +1,7 @@
-import { Controller, Get, Post, Body, Query, ParseEnumPipe } from '@nestjs/common';
+import { Controller, Get, Post, Body, Query, ParseEnumPipe, Patch, Delete, Param, ParseUUIDPipe, ParseDatePipe } from '@nestjs/common';
 import { ProjectsService } from './projects.service';
 import { CreateProjectDto } from './dto/create-project.dto';
+import { UpdateProjectDto } from './dto/update-project.dto';
 import { GetUser } from '../auth/decorators/get-user.decorator';
 import { User } from '../auth/entities/user.entity';
 import { Auth } from '../auth/decorators/auth.decorator';
@@ -31,8 +32,9 @@ export class ProjectsController {
   findAll(
     @GetUser() contractor: User,
     @Query('status', new ParseEnumPipe(ProjectStatus, {optional: true})) status?: ProjectStatus,
+    @Query('since', new ParseDatePipe({optional: true})) since?: Date,
   ) {
-    return this.projectsService.findAll(contractor, status);
+    return this.projectsService.findAll(contractor, status, since);
   }
 
   @Get(':projectId')
@@ -40,5 +42,27 @@ export class ProjectsController {
   @ResponseMessage(MESSAGES.PROJECTS.FOUND)
   findOne(@CurrentProject() project: Project) {
     return this.projectsService.findOne(project);
+  }
+
+  @Patch(':projectId')
+  @ProjectAuth(ValidRoles.architect)
+  @ResponseMessage(MESSAGES.PROJECTS.UPDATED)
+  update(
+    @CurrentProject() project: Project,
+    @Body() updateProjectDto: UpdateProjectDto,
+  ) {
+    return this.projectsService.update(project, updateProjectDto);
+  }
+
+  // Sin ProjectAccessGuard: ese guard no ve los proyectos ya borrados, y repetir
+  // un DELETE (reintento del cliente) debe responder bien, no 404.
+  @Delete(':projectId')
+  @Auth(ValidRoles.architect)
+  @ResponseMessage(MESSAGES.PROJECTS.DELETED)
+  remove(
+    @Param('projectId', ParseUUIDPipe) projectId: string,
+    @GetUser() contractor: User,
+  ) {
+    return this.projectsService.remove(projectId, contractor);
   }
 }

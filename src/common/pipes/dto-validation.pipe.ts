@@ -26,7 +26,7 @@ export class DtoValidationPipe implements PipeTransform {
   }
 
   private shouldValidate(metatype: Function): boolean {
-    const primitives: Function[] = [String, Boolean, Number, Array, Object];
+    const primitives: Function[] = [String, Boolean, Number, Array, Object, Date];
     return !primitives.includes(metatype);
   }
 

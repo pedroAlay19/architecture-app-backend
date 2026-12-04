@@ -1,9 +1,10 @@
-import { ConflictException, Injectable, InternalServerErrorException } from '@nestjs/common';
+import { ConflictException, Injectable, InternalServerErrorException, NotFoundException } from '@nestjs/common';
 import { MESSAGES } from '../common/constants/messages.constants';
 import { CreateProjectDto } from './dto/create-project.dto';
+import { UpdateProjectDto } from './dto/update-project.dto';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Project, ProjectStatus } from './entities/project.entity';
-import { Repository } from 'typeorm';
+import { MoreThan, Repository } from 'typeorm';
 import { User } from '../auth/entities/user.entity';
 import { BudgetService } from '../budget/budget.service';
 
@@ -55,6 +56,8 @@ export class ProjectsService {
     const existing = await this.projectRepository.findOne({
       where: { id },
       relations: { contractor: true },
+      // Incluye borrados: su id sigue ocupado y un reintento del create no debe fallar.
+      withDeleted: true,
     });
     if (!existing) return null;
     if (existing.contractor.id !== contractor.id) {
@@ -63,14 +66,39 @@ export class ProjectsService {
     return existing;
   }
 
-  async findAll(contractor: User, status?: ProjectStatus) {
+  // Sin `since`: los proyectos vigentes. Con `since`: solo lo que cambió después de
+  // esa fecha, incluidos los borrados (traen deletedAt) para que el cliente los quite.
+  async findAll(contractor: User, status?: ProjectStatus, since?: Date) {
     return await this.projectRepository.find({
       where: {
         contractor: {id: contractor.id},
-        ...(status && {status})
+        ...(status && {status}),
+        ...(since && {updatedAt: MoreThan(since)}),
       },
+      withDeleted: !!since,
       order: {createdAt: 'DESC'}
     });
+  }
+
+  async update(project: Project, updateProjectDto: UpdateProjectDto) {
+    const changes = Object.fromEntries(
+      Object.entries(updateProjectDto).filter(([, value]) => value !== undefined),
+    );
+    Object.assign(project, changes);
+    project.estimatedEndDate = this.calculateEstimatedEndDate(project.startDate, project.durationDays);
+
+    return await this.projectRepository.save(project);
+  }
+
+  async remove(id: string, contractor: User) {
+    const project = await this.projectRepository.findOne({
+      where: { id, contractor: { id: contractor.id } },
+      withDeleted: true,
+    });
+    if (!project) throw new NotFoundException(MESSAGES.PROJECTS.NOT_FOUND);
+
+    // Ya estaba borrado: no se toca, para no mover su updatedAt.
+    if (!project.deletedAt) await this.projectRepository.softDelete({ id });
   }
 
   async findOne(project: Project) {
