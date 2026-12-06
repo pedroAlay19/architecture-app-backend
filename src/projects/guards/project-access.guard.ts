@@ -1,25 +1,15 @@
 import {
   CanActivate, ExecutionContext, Injectable, NotFoundException, UnauthorizedException,
 } from '@nestjs/common';
-import { InjectRepository } from '@nestjs/typeorm';
 import { isUUID } from 'class-validator';
-import type { Request } from 'express';
-import { Repository } from 'typeorm';
-import { User } from '../../auth/entities/user.entity';
-import { Project } from '../entities/project.entity';
-import { MESSAGES } from '../../common/constants/messages.constants';
 
-export interface ProjectRequest extends Request {
-  user?: User;
-  project?: Project;
-}
+import { MESSAGES } from '../../common/constants/messages.constants';
+import { ProjectAccessLookup } from '../lookups/project-access.lookup';
+import type { ProjectRequest } from '../interfaces/project-request.interface';
 
 @Injectable()
 export class ProjectAccessGuard implements CanActivate {
-  constructor(
-    @InjectRepository(Project)
-    private readonly projectRepository: Repository<Project>,
-  ) {}
+  constructor(private readonly projectAccessLookup: ProjectAccessLookup) {}
 
   async canActivate(context: ExecutionContext): Promise<boolean> {
     const request = context.switchToHttp().getRequest<ProjectRequest>();
@@ -29,9 +19,7 @@ export class ProjectAccessGuard implements CanActivate {
     if (!user) throw new UnauthorizedException();
     if (!isUUID(projectId)) throw new NotFoundException(MESSAGES.COMMON.NOT_FOUND);
 
-    const project = await this.projectRepository.findOne({
-      where: { id: projectId, contractor: { id: user.id }, isActive: true },
-    });
+    const project = await this.projectAccessLookup.findActiveOwnedProject(projectId, user.id);
     if (!project) throw new NotFoundException(MESSAGES.COMMON.NOT_FOUND);
 
     request.project = project;

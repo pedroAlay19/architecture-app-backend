@@ -1,6 +1,6 @@
 import { createParamDecorator, ExecutionContext, InternalServerErrorException } from "@nestjs/common";
-import { ProjectRequest } from "../guards/project-access.guard";
-import { Project } from "../entities/project.entity";
+import type { ProjectRequest } from "../interfaces/project-request.interface";
+import type { Project } from "../entities/project.entity";
 
 export const CurrentProject = createParamDecorator(
   (_data: unknown, ctx: ExecutionContext): Project => {

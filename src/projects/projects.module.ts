@@ -7,11 +7,13 @@ import { AuthModule } from '../auth/auth.module';
 import { BudgetModule } from '../budget/budget.module';
 import { ProjectBudgetController } from './budget/project-budget.controller';
 import { ProjectBudgetService } from './budget/project-budget.service';
+import { ProjectAccessModule } from './project-access.module';
 
 @Module({
   imports: [
     TypeOrmModule.forFeature([Project]),
     AuthModule,
+    ProjectAccessModule,
     BudgetModule
   ],
   controllers: [ProjectsController, ProjectBudgetController],
