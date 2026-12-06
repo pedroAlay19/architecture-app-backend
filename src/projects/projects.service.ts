@@ -7,9 +7,8 @@ import { Project } from './entities/project.entity';
 import { Repository } from 'typeorm';
 import { User } from '../auth/entities/user.entity';
 import { BudgetService } from '../budget/budget.service';
-import { DEFAULT_PAGE, DEFAULT_PAGE_LIMIT } from '../common/dto/pagination-query.dto';
 import { buildPagination } from '../common/utils/paginate.util';
-import { buildProjectFilters } from './utils/project-filters';
+import { buildProjectFilters } from './utils/build-project-filters';
 import type { PaginatedResult } from '../common/interfaces/paginated-result.interface';
 import type { FindProjectsQueryDto } from './dto/find-projects-query.dto';
 
@@ -72,15 +71,15 @@ export class ProjectsService {
   async findAll(contractor: User, query: FindProjectsQueryDto): Promise<Project[] | PaginatedResult<Project>> {
     const where = buildProjectFilters(contractor.id, query);
     const order = { createdAt: 'DESC', id: 'DESC' } as const;
+    const { pagination } = query;
 
-    if (query.page === undefined && query.limit === undefined) {
+    if (!pagination) {
       return this.projectRepository.find({ where, order });
     }
 
-    const page = query.page ?? DEFAULT_PAGE;
-    const limit = query.limit ?? DEFAULT_PAGE_LIMIT;
+    const { page, limit, skip } = pagination;
     const [data, total] = await this.projectRepository.findAndCount({
-      where, order, skip: (page - 1) * limit, take: limit,
+      where, order, skip, take: limit,
     });
     return { data, metadata: buildPagination(total, page, limit) };
   }

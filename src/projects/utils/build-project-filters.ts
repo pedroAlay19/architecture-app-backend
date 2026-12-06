@@ -6,23 +6,7 @@ import { MESSAGES } from '../../common/constants/messages.constants';
 import type { FindProjectsQueryDto } from '../dto/find-projects-query.dto';
 import type { Project } from '../entities/project.entity';
 
-function startDateRange(from?: string, to?: string) {
-  if (from && to) {
-    if (from > to) throw new BadRequestException(MESSAGES.PROJECTS.INVALID_START_DATE_RANGE);
-    return Between(from, to);
-  }
-  if (from) return MoreThanOrEqual(from);
-  if (to) return LessThanOrEqual(to);
-}
-
-function buildSyncFilters(contractorId: string, since: string, query: FindProjectsQueryDto) {
-  const { active, status, search, from, to, page, limit } = query;
-  if ((active && active !== 'all') || (status && status !== 'all') ||
-      search || from || to || page !== undefined || limit !== undefined) {
-    throw new BadRequestException(MESSAGES.PROJECTS.INVALID_SYNC_FILTERS);
-  }
-  return { contractor: { id: contractorId }, updatedAt: MoreThan(new Date(since)) };
-}
+const PROJECT_SEARCH_FIELDS = ['name', 'location', 'client'] as const;
 
 export function buildProjectFilters(
   contractorId: string,
@@ -40,5 +24,23 @@ export function buildProjectFilters(
   if (!search) return filters;
 
   const contains = ILike('%' + search.replace(/[\\%_]/g, '\\$&') + '%');
-  return [{ ...filters, name: contains }, { ...filters, location: contains }, { ...filters, client: contains }];
+  return PROJECT_SEARCH_FIELDS.map((field) => ({ ...filters, [field]: contains }));
+}
+
+function startDateRange(from?: string, to?: string) {
+  if (from && to) {
+    if (from > to) throw new BadRequestException(MESSAGES.PROJECTS.INVALID_START_DATE_RANGE);
+    return Between(from, to);
+  }
+  if (from) return MoreThanOrEqual(from);
+  if (to) return LessThanOrEqual(to);
+}
+
+function buildSyncFilters(contractorId: string, since: string, query: FindProjectsQueryDto) {
+  const { active, status, search, from, to, pagination } = query;
+  if ((active && active !== 'all') || (status && status !== 'all') ||
+      search || from || to || pagination) {
+    throw new BadRequestException(MESSAGES.PROJECTS.INVALID_SYNC_FILTERS);
+  }
+  return { contractor: { id: contractorId }, updatedAt: MoreThan(new Date(since)) };
 }

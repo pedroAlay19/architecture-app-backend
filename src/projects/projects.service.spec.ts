@@ -32,6 +32,8 @@ describe('ProjectsService list', () => {
     const query = plainToInstance(FindProjectsQueryDto, { search: '   Manta  ', limit: '20', status: 'all' });
     expect(query).toMatchObject({ search: 'Manta', limit: 20, status: 'all' });
     expect(query.page).toBeUndefined();
+    expect(query.pagination).toEqual({ page: 1, limit: 20, skip: 0 });
+    expect(new FindProjectsQueryDto().pagination).toBeUndefined();
     expect(await validate(query)).toEqual([]);
     const invalid = plainToInstance(FindProjectsQueryDto, { limit: '101', from: '2026-02-30' });
     expect((await validate(invalid)).map(({ property }) => property)).toEqual(expect.arrayContaining(['limit', 'from']));
@@ -39,7 +41,7 @@ describe('ProjectsService list', () => {
 
   it('keeps the unpaginated response and lists only active projects by default', async () => {
     const { repository, service } = setup();
-    await expect(service.findAll(contractor, {})).resolves.toEqual([]);
+    await expect(service.findAll(contractor, new FindProjectsQueryDto())).resolves.toEqual([]);
     expect(repository.find).toHaveBeenCalledWith({
       where: { contractor: { id: contractor.id }, isActive: true },
       order: listOrder,
@@ -48,12 +50,12 @@ describe('ProjectsService list', () => {
 
   it('scopes all search alternatives to the owner and paginates the filtered result', async () => {
     const { repository, service } = setup();
-    const data = await service.findAll(contractor, {
+    const data = await service.findAll(contractor, plainToInstance(FindProjectsQueryDto, {
       status: ProjectStatus.COMPLETED,
       active: 'inactive',
       search: 'Manta',
       page: 2,
-    });
+    }));
     const filters = {
       contractor: { id: contractor.id },
       isActive: false,
@@ -71,7 +73,7 @@ describe('ProjectsService list', () => {
   it('includes both activity states and project statuses when reading changes', async () => {
     const { repository, service } = setup();
     const since = '2026-12-05T13:00:00.000Z';
-    await service.findAll(contractor, { status: 'all', since });
+    await service.findAll(contractor, plainToInstance(FindProjectsQueryDto, { status: 'all', since }));
     expect(repository.find).toHaveBeenCalledWith({
       where: { contractor: { id: contractor.id }, updatedAt: MoreThan(new Date(since)) },
       order: listOrder,
@@ -80,12 +82,12 @@ describe('ProjectsService list', () => {
 
   it('filters by the inclusive project start date range and allows any activity state', async () => {
     const { repository, service } = setup();
-    await service.findAll(contractor, { active: 'all', from: '2026-01-01', to: '2026-01-31' });
+    await service.findAll(contractor, plainToInstance(FindProjectsQueryDto, { active: 'all', from: '2026-01-01', to: '2026-01-31' }));
     expect(repository.find).toHaveBeenCalledWith({
       where: { contractor: { id: contractor.id }, startDate: Between('2026-01-01', '2026-01-31') },
       order: listOrder,
     });
-    await expect(service.findAll(contractor, { from: '2026-02-01', to: '2026-01-31' }))
+    await expect(service.findAll(contractor, plainToInstance(FindProjectsQueryDto, { from: '2026-02-01', to: '2026-01-31' })))
       .rejects.toBeInstanceOf(BadRequestException);
   });
 
@@ -93,9 +95,9 @@ describe('ProjectsService list', () => {
     'rejects filters that would make the change list incomplete: %j',
     async (filters) => {
       const { repository, service } = setup();
-      await expect(service.findAll(contractor, {
+      await expect(service.findAll(contractor, plainToInstance(FindProjectsQueryDto, {
         ...filters, since: '2026-12-05T13:00:00.000Z',
-      })).rejects.toBeInstanceOf(BadRequestException);
+      }))).rejects.toBeInstanceOf(BadRequestException);
       expect(repository.find).not.toHaveBeenCalled();
     },
   );
