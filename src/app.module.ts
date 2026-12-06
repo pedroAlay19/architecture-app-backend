@@ -7,6 +7,7 @@ import { BudgetModule } from './budget/budget.module';
 import { CommonModule } from './common/common.module';
 import { UseProjectActivity1796515200000 } from './projects/migrations/1796515200000-use-project-activity';
 import { AddProjectSyncClock1796587200000 } from './projects/migrations/1796587200000-add-project-sync-clock';
+import { DropProjectSyncClock1796673600000 } from './projects/migrations/1796673600000-drop-project-sync-clock';
 
 @Module({
   imports: [
@@ -19,7 +20,11 @@ import { AddProjectSyncClock1796587200000 } from './projects/migrations/17965872
       username: process.env.DB_USERNAME,
       password: process.env.DB_PASSWORD,
       autoLoadEntities: true,
-      migrations: [UseProjectActivity1796515200000, AddProjectSyncClock1796587200000],
+      migrations: [
+        UseProjectActivity1796515200000,
+        AddProjectSyncClock1796587200000,
+        DropProjectSyncClock1796673600000,
+      ],
       migrationsRun: true,
       synchronize: true, // No en produccion!
     }),

@@ -10,7 +10,6 @@ import { BudgetLookup } from '../budget/lookups/budget.lookup';
 import { buildPagination } from '../common/utils/paginate.util';
 import { PROJECT_LIST_ORDER } from './constants/project-list.constants';
 import { buildProjectFilters } from './utils/build-project-filters';
-import { ProjectSyncClock } from './sync/project-sync-clock';
 import type { PaginatedResult } from '../common/interfaces/paginated-result.interface';
 import type { FindProjectsQueryDto } from './dto/find-projects-query.dto';
 
@@ -22,7 +21,6 @@ export class ProjectsService {
     private readonly projectRepository: Repository<Project>,
 
     private readonly budgetLookup: BudgetLookup,
-    private readonly syncClock: ProjectSyncClock,
   ) {}
 
   async create(createProjectDto: CreateProjectDto, contractor: User) {
@@ -45,10 +43,7 @@ export class ProjectsService {
     });
 
     try {
-      const saved = await this.syncClock.run(contractor.id, (manager, checkpoint) => {
-        project.updatedAt = checkpoint;
-        return manager.save(project);
-      });
+      const saved = await this.projectRepository.save(project);
       return { id: saved.id };
     } catch (error) {
       // Dos reintentos simultáneos con el mismo id: el segundo choca con la PK.
@@ -89,11 +84,11 @@ export class ProjectsService {
     return { data, metadata: buildPagination(total, page, limit) };
   }
 
-  async update(project: Project, updateProjectDto: UpdateProjectDto, contractorId: string) {
+  async update(project: Project, updateProjectDto: UpdateProjectDto) {
     const changes = Object.fromEntries(
       Object.entries(updateProjectDto).filter(([, value]) => value !== undefined),
     );
-    return this.syncClock.run(contractorId, async (manager, checkpoint) => {
+    return this.projectRepository.manager.transaction(async (manager) => {
       const activeProject = await manager.findOne(Project, {
         where: { id: project.id, isActive: true },
         lock: { mode: 'pessimistic_write' },
@@ -104,24 +99,20 @@ export class ProjectsService {
       activeProject.estimatedEndDate = this.calculateEstimatedEndDate(
         activeProject.startDate, activeProject.durationDays,
       );
-      activeProject.updatedAt = checkpoint;
       return manager.save(activeProject);
     });
   }
 
   async remove(id: string, contractor: User) {
     const ownedProject = { id, contractor: { id: contractor.id } };
-    return this.syncClock.run(contractor.id, async (manager, checkpoint) => {
-      const result = await manager.update(
-        Project,
-        { ...ownedProject, isActive: true },
-        { isActive: false, updatedAt: checkpoint },
-      );
-      if (result.affected) return;
-      if (!await manager.existsBy(Project, ownedProject)) {
-        throw new NotFoundException(MESSAGES.COMMON.NOT_FOUND);
-      }
-    });
+    const result = await this.projectRepository.update(
+      { ...ownedProject, isActive: true },
+      { isActive: false },
+    );
+    if (result.affected) return;
+    if (!await this.projectRepository.existsBy(ownedProject)) {
+      throw new NotFoundException(MESSAGES.COMMON.NOT_FOUND);
+    }
   }
 
   async findOne(project: Project) {

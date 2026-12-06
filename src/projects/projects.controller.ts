@@ -1,5 +1,4 @@
-import { Controller, Get, Post, Body, Query, Patch, Delete, Param, ParseUUIDPipe, Res } from '@nestjs/common';
-import type { Response } from 'express';
+import { Controller, Get, Post, Body, Query, Patch, Delete, Param, ParseUUIDPipe } from '@nestjs/common';
 import { ProjectsService } from './projects.service';
 import { CreateProjectDto } from './dto/create-project.dto';
 import { UpdateProjectDto } from './dto/update-project.dto';
@@ -46,15 +45,11 @@ export class ProjectsController {
   @Get('sync')
   @Auth(ValidRoles.architect)
   @ResponseMessage(MESSAGES.COMMON.FOUND)
-  async syncList(
+  syncList(
     @GetUser() contractor: User,
     @Query() query: SyncProjectsQueryDto,
-    @Res({ passthrough: true }) response: Response,
   ) {
-    const { projects, nextSince, mode } = await this.projectSyncService.syncList(contractor.id, query.since);
-    response.setHeader('X-Projects-Sync-Until', nextSince.toISOString());
-    response.setHeader('X-Projects-Sync-Mode', mode);
-    return projects;
+    return this.projectSyncService.syncList(contractor.id, query.since);
   }
 
   @Get(':projectId')
@@ -70,9 +65,8 @@ export class ProjectsController {
   update(
     @CurrentProject() project: Project,
     @Body() updateProjectDto: UpdateProjectDto,
-    @GetUser() contractor: User,
   ) {
-    return this.projectsService.update(project, updateProjectDto, contractor.id);
+    return this.projectsService.update(project, updateProjectDto);
   }
 
   // Sin ProjectAccessGuard: ese guard no ve los proyectos ya borrados, y repetir

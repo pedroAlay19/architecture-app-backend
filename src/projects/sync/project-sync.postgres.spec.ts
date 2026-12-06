@@ -8,24 +8,17 @@ import { BudgetItem } from '../../budget/entities/budget-item.entity';
 import type { BudgetLookup } from '../../budget/lookups/budget.lookup';
 import { Project } from '../entities/project.entity';
 import { AddProjectSyncClock1796587200000 } from '../migrations/1796587200000-add-project-sync-clock';
+import { DropProjectSyncClock1796673600000 } from '../migrations/1796673600000-drop-project-sync-clock';
 import { ProjectsService } from '../projects.service';
 import { ProjectSyncService } from '../services/project-sync.service';
-import { ProjectSyncClock } from './project-sync-clock';
 
 const url = process.env.PROJECT_SYNC_TEST_DATABASE_URL;
 const describePostgres = url ? describe : describe.skip;
-
-function deferred() {
-  let resolve: () => void = () => undefined;
-  const promise = new Promise<void>((done) => { resolve = done; });
-  return { promise, resolve };
-}
 
 describePostgres('project synchronization on PostgreSQL', () => {
   const schema = 'project_sync_' + randomUUID().replace(/-/g, '');
   let admin: DataSource;
   let source: DataSource;
-  let clock: ProjectSyncClock;
   let service: ProjectsService;
   let syncService: ProjectSyncService;
   let projects: Repository<Project>;
@@ -38,15 +31,14 @@ describePostgres('project synchronization on PostgreSQL', () => {
       type: 'postgres', url, schema,
       extra: { options: '-c search_path=' + schema },
       entities: [User, Project, BudgetCategory, BudgetItem],
-      migrations: [AddProjectSyncClock1796587200000],
+      migrations: [AddProjectSyncClock1796587200000, DropProjectSyncClock1796673600000],
       migrationsRun: true,
       synchronize: true,
     }).initialize();
 
     projects = source.getRepository(Project);
-    clock = new ProjectSyncClock(source);
-    service = new ProjectsService(projects, {} as BudgetLookup, clock);
-    syncService = new ProjectSyncService(clock);
+    service = new ProjectsService(projects, {} as BudgetLookup);
+    syncService = new ProjectSyncService(projects);
     contractor = await source.getRepository(User).save({
       email: 'sync@example.invalid', fullName: 'Test User', password: 'fixture',
     });
@@ -63,30 +55,22 @@ describePostgres('project synchronization on PostgreSQL', () => {
     }
   });
 
-  it('includes a deactivation queued during a read in the next batch', async () => {
+  it('includes a deactivation in the next batch and excludes it from a full list', async () => {
     const { id } = await service.create({
       name: 'Obra', location: 'Manta', client: 'Cliente',
       startDate: '2026-12-05', durationDays: 10, totalBudget: 100,
     }, contractor);
-    const readStarted = deferred();
-    const releaseRead = deferred();
+    const initial = await syncService.syncList(contractor.id);
+    expect(initial.projects).toEqual([expect.objectContaining({ id, isActive: true })]);
 
-    const reading = clock.run(contractor.id, async (manager, checkpoint) => {
-      readStarted.resolve();
-      await releaseRead.promise;
-      const project = await manager.findOneByOrFail(Project, { id });
-      return { project, checkpoint };
-    });
-    await readStarted.promise;
-    const deleting = service.remove(id, contractor);
-    releaseRead.resolve();
-    const [initial] = await Promise.all([reading, deleting]);
-    expect(initial.project.isActive).toBe(true);
+    await service.remove(id, contractor);
 
-    const delta = await syncService.syncList(contractor.id, initial.checkpoint.toISOString());
+    const delta = await syncService.syncList(contractor.id, initial.nextSince.toISOString());
     expect(delta.mode).toBe('delta');
     expect(delta.projects).toEqual([expect.objectContaining({ id, isActive: false })]);
-    expect(delta.projects[0].updatedAt.getTime()).toBeGreaterThan(initial.checkpoint.getTime());
+    await expect(syncService.syncList(contractor.id)).resolves.toMatchObject({ projects: [] });
+    const [{ relation }] = await source.query("SELECT to_regclass('project_sync_clocks') AS relation");
+    expect(relation).toBeNull();
   });
 
   it('returns new and edited projects after the previous checkpoint', async () => {
@@ -98,7 +82,7 @@ describePostgres('project synchronization on PostgreSQL', () => {
     const initial = await syncService.syncList(contractor.id);
     const project = await projects.findOneByOrFail({ id });
 
-    await service.update(project, { name: 'Obra editada' }, contractor.id);
+    await service.update(project, { name: 'Obra editada' });
     const created = await service.create({ ...input, name: 'Obra nueva' }, contractor);
 
     const delta = await syncService.syncList(contractor.id, initial.nextSince.toISOString());
