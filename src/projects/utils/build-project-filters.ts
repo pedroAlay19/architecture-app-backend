@@ -1,5 +1,5 @@
 import { BadRequestException } from '@nestjs/common';
-import { Between, ILike, LessThanOrEqual, MoreThan, MoreThanOrEqual } from 'typeorm';
+import { Between, ILike, LessThanOrEqual, MoreThanOrEqual } from 'typeorm';
 import type { FindOptionsWhere } from 'typeorm';
 
 import { MESSAGES } from '../../common/constants/messages.constants';
@@ -12,8 +12,7 @@ export function buildProjectFilters(
   contractorId: string,
   query: FindProjectsQueryDto,
 ): FindOptionsWhere<Project> | FindOptionsWhere<Project>[] {
-  const { status, active = 'active', search, from, to, since } = query;
-  if (since !== undefined) return buildSyncFilters(contractorId, since, query);
+  const { status, active = 'active', search, from, to } = query;
 
   const filters: FindOptionsWhere<Project> = { contractor: { id: contractorId } };
   if (active !== 'all') filters.isActive = active === 'active';
@@ -34,17 +33,4 @@ function startDateRange(from?: string, to?: string) {
   }
   if (from) return MoreThanOrEqual(from);
   if (to) return LessThanOrEqual(to);
-}
-
-function buildSyncFilters(contractorId: string, since: string, query: FindProjectsQueryDto) {
-  assertSyncFilters(query);
-  return { contractor: { id: contractorId }, updatedAt: MoreThan(new Date(since)) };
-}
-
-export function assertSyncFilters(query: FindProjectsQueryDto): void {
-  const { active, status, search, from, to, pagination } = query;
-  if ((active && active !== 'all') || (status && status !== 'all') ||
-      search || from || to || pagination) {
-    throw new BadRequestException(MESSAGES.RULES.INVALID_SYNC_FILTERS);
-  }
 }

@@ -4,17 +4,15 @@ import { CreateProjectDto } from './dto/create-project.dto';
 import { UpdateProjectDto } from './dto/update-project.dto';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Project } from './entities/project.entity';
-import { Between, Repository } from 'typeorm';
+import { Repository } from 'typeorm';
 import { User } from '../auth/entities/user.entity';
 import { BudgetLookup } from '../budget/lookups/budget.lookup';
 import { buildPagination } from '../common/utils/paginate.util';
-import { assertSyncFilters, buildProjectFilters } from './utils/build-project-filters';
+import { PROJECT_LIST_ORDER } from './constants/project-list.constants';
+import { buildProjectFilters } from './utils/build-project-filters';
 import { ProjectSyncClock } from './sync/project-sync-clock';
 import type { PaginatedResult } from '../common/interfaces/paginated-result.interface';
 import type { FindProjectsQueryDto } from './dto/find-projects-query.dto';
-import type { ProjectSyncBatch } from './interfaces/project-sync-batch.interface';
-
-const PROJECT_ORDER = { createdAt: 'DESC', id: 'DESC' } as const;
 
 @Injectable()
 export class ProjectsService {
@@ -77,7 +75,7 @@ export class ProjectsService {
 
   async findAll(contractor: User, query: FindProjectsQueryDto): Promise<Project[] | PaginatedResult<Project>> {
     const where = buildProjectFilters(contractor.id, query);
-    const order = PROJECT_ORDER;
+    const order = PROJECT_LIST_ORDER;
     const { pagination } = query;
 
     if (!pagination) {
@@ -89,21 +87,6 @@ export class ProjectsService {
       where, order, skip, take: limit,
     });
     return { data, metadata: buildPagination(total, page, limit) };
-  }
-
-  async syncList(contractorId: string, query: FindProjectsQueryDto): Promise<ProjectSyncBatch> {
-    assertSyncFilters(query);
-    const since = query.since ? new Date(query.since) : undefined;
-
-    return this.syncClock.run(contractorId, async (manager, nextSince) => {
-      const contractor = { id: contractorId };
-      const isDelta = since !== undefined && since <= nextSince;
-      const where = isDelta
-        ? { contractor, updatedAt: Between(since, nextSince) }
-        : { contractor, isActive: true };
-      const projects = await manager.find(Project, { where, order: PROJECT_ORDER });
-      return { projects, nextSince, mode: isDelta ? 'delta' : 'full' };
-    });
   }
 
   async update(project: Project, updateProjectDto: UpdateProjectDto, contractorId: string) {

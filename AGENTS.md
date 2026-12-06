@@ -16,6 +16,7 @@ Este archivo aplica al repositorio `architecture-app-backend`. El backend usa Ne
 | `<feature>.module.ts` | Registra controladores y providers. Exporta solo las dependencias que usan otros módulos. |
 | `<feature>.controller.ts` | Define rutas, permisos y mensajes de éxito. Recibe parámetros, DTOs y archivos. Delega la operación. |
 | `<feature>.service.ts` | Operaciones de la entidad del módulo. Usa su repositorio y las consultas exportadas que necesite. |
+| `services/<responsibility>.service.ts` | Provider de Nest para una responsabilidad interna concreta del módulo, como la lectura incremental de proyectos. |
 | `use-cases/<action>.use-case.ts` | Una acción de usuario por clase. Expone `execute()` y coordina las reglas, sus dependencias y, si corresponde, su transacción. |
 | `lookups/<entity>.lookup.ts` | Lecturas del dominio requeridas por otros módulos. Puede comprobar existencia o vigencia. Mantiene las escrituras fuera de su API. |
 | `dto/` | Validación y transformación de entradas con class-validator y class-transformer. |
@@ -27,7 +28,7 @@ El prefijo de una ruta expresa la relación entre los recursos. Por ejemplo, `Bu
 
 ## 3. Dependencias y acceso
 
-- El controlador llama al servicio para CRUD y al caso de uso para acciones que requieren coordinación. Usa un caso de uso cuando concentra reglas reales. Evita servicios que solo reenvían llamadas.
+- El controlador delega las operaciones de la entidad al servicio principal y las consultas especializadas a su propio servicio cuando tienen reglas propias. Reserva los casos de uso para acciones de negocio del usuario. Evita servicios que solo reenvían llamadas.
 - Un caso de uso puede coordinar piezas internas, servicios y repositorios propios, además de dependencias exportadas. Un servicio CRUD mantiene la lógica de su entidad y los lookups permanecen de solo lectura.
 - Inyecta providers como `private readonly` en el constructor. Cada módulo es dueño de los repositorios de sus entidades. Para consultar otra entidad usa el lookup publicado por ese módulo, incluso si la llamada ocurre dentro de una transacción.
 - Si una lectura necesita un bloqueo para proteger una escritura compuesta, pasa el `EntityManager` de la transacción al lookup propietario. La escritura y la confirmación quedan a cargo del flujo que abrió la transacción.
@@ -39,7 +40,7 @@ El prefijo de una ruta expresa la relación entre los recursos. Por ejemplo, `Bu
 - El interceptor global envuelve las respuestas como `{ data, message, status, metadata? }`. Conserva los contratos consumidos por el móvil. Las respuestas nuevas exponen interfaces de respuesta y mappers si parten de entidades, sin serializar campos internos.
 - Centraliza los éxitos comunes y errores genéricos en `MESSAGES.COMMON`. Usa `MESSAGES.RULES` para reglas accionables, como un presupuesto ya existente o columnas requeridas en el Excel. Los detalles internos de los `5xx` se registran en el servidor.
 - Conserva los códigos HTTP al refactorizar. Un proyecto ausente, ajeno o inactivo se presenta como `404` en las rutas de detalle y edición. Resuelve errores de permisos sin revelar nombres ni roles requeridos.
-- Para listados, usa un DTO de query, un constructor de filtros y la paginación común. En proyectos, `page` o `limit` activan la paginación. El móvil puede pedir la lista completa y `since` incluye los cambios de actividad.
+- Para listados, usa un DTO de query, un constructor de filtros y la paginación común. En `GET /api/projects`, `page` o `limit` activan la paginación. El móvil usa `GET /api/projects/sync` con su propio DTO. La primera descarga trae proyectos activos y `since` permite recibir cambios, incluidas las desactivaciones.
 - Valida archivos en la frontera HTTP. La vista previa de presupuesto valida acceso, comprueba si ya existe un presupuesto y lee el Excel. La confirmación usa el endpoint de creación y guarda el presupuesto en una transacción.
 
 ## 5. PostgreSQL y seguridad

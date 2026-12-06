@@ -13,10 +13,15 @@ import { MESSAGES } from '../common/constants/messages.constants';
 import { ValidRoles } from '../auth/interfaces/valid-roles';
 import { ProjectAuth } from './decorators/project-auth.decorator';
 import { CurrentProject } from './decorators/current-project.decorator';
+import { SyncProjectsQueryDto } from './dto/sync-projects-query.dto';
+import { ProjectSyncService } from './services/project-sync.service';
 
 @Controller('projects')
 export class ProjectsController {
-  constructor(private readonly projectsService: ProjectsService) {}
+  constructor(
+    private readonly projectsService: ProjectsService,
+    private readonly projectSyncService: ProjectSyncService,
+  ) {}
 
   @Post()
   @Auth(ValidRoles.architect)
@@ -31,14 +36,22 @@ export class ProjectsController {
   @Get()
   @Auth(ValidRoles.architect)
   @ResponseMessage(MESSAGES.COMMON.FOUND)
-  async findAll(
+  findAll(
     @GetUser() contractor: User,
     @Query() query: FindProjectsQueryDto,
+  ) {
+    return this.projectsService.findAll(contractor, query);
+  }
+
+  @Get('sync')
+  @Auth(ValidRoles.architect)
+  @ResponseMessage(MESSAGES.COMMON.FOUND)
+  async syncList(
+    @GetUser() contractor: User,
+    @Query() query: SyncProjectsQueryDto,
     @Res({ passthrough: true }) response: Response,
   ) {
-    if (query.sync !== 'true') return this.projectsService.findAll(contractor, query);
-
-    const { projects, nextSince, mode } = await this.projectsService.syncList(contractor.id, query);
+    const { projects, nextSince, mode } = await this.projectSyncService.syncList(contractor.id, query.since);
     response.setHeader('X-Projects-Sync-Until', nextSince.toISOString());
     response.setHeader('X-Projects-Sync-Mode', mode);
     return projects;

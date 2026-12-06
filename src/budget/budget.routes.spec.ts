@@ -11,6 +11,7 @@ import { DataSource } from 'typeorm';
 
 import { User } from '../auth/entities/user.entity';
 import { ResponseInterceptor } from '../common/interceptors/response.interceptor';
+import { DtoValidationPipe } from '../common/pipes/dto-validation.pipe';
 import { Project } from '../projects/entities/project.entity';
 import { ProjectsModule } from '../projects/projects.module';
 import { BudgetCategory } from './entities/budget-category.entity';
@@ -21,9 +22,12 @@ const projectId = 'f784be86-55b2-4760-b574-a49591c06201';
 const projectUrl = '/api/projects/' + projectId;
 const jwtSecret = 'test-only-secret';
 
-const projectRepository = { findOne: jest.fn() };
+const projectRepository = { findOne: jest.fn(), findAndCount: jest.fn() };
 const categoryRepository = { exists: jest.fn(), find: jest.fn(), delete: jest.fn() };
-const mockManager = { findOne: jest.fn(), count: jest.fn(), create: jest.fn(), save: jest.fn() };
+const mockManager = {
+  findOne: jest.fn(), count: jest.fn(), create: jest.fn(), save: jest.fn(), find: jest.fn(), query: jest.fn(),
+};
+type TransactionWork = (manager: typeof mockManager) => Promise<unknown>;
 const repositories = new Map<unknown, unknown>([
   [User, { findOneBy: async ({ id }: { id: string }) => ({ id, isActive: true, roles: ['architect'] }) }],
   [Project, projectRepository],
@@ -38,7 +42,11 @@ const repositories = new Map<unknown, unknown>([
       options: { type: 'postgres' },
       entityMetadatas: [],
       getRepository: (entity: unknown) => repositories.get(entity) ?? {},
-      transaction: async (execute: (manager: typeof mockManager) => Promise<unknown>) => execute(mockManager),
+      transaction: (isolationOrWork: string | TransactionWork, work?: TransactionWork) => {
+        const execute = typeof isolationOrWork === 'function' ? isolationOrWork : work;
+        if (!execute) throw new Error('Missing transaction callback');
+        return execute(mockManager);
+      },
     },
   }],
   exports: [DataSource],
@@ -66,12 +74,48 @@ describe('Project and budget routes', () => {
       .compile();
     app = module.createNestApplication();
     app.setGlobalPrefix('api');
+    app.useGlobalPipes(new DtoValidationPipe());
     app.useGlobalInterceptors(new ResponseInterceptor(app.get(Reflector)));
     await app.init();
     server = app.getHttpServer() as Server;
     const jwt = app.get(JwtService);
     ownerToken = jwt.sign({ id: ownerId });
     otherToken = jwt.sign({ id: otherUserId });
+  });
+
+  it('returns a sync batch with the checkpoint headers and validates since', async () => {
+    const syncUrl = '/api/projects/sync';
+    const checkpoint = new Date('2026-12-05T14:00:00.000Z');
+    mockManager.query.mockResolvedValue([{ checkpoint }]);
+    mockManager.find.mockResolvedValue([{ id: projectId, isActive: false }]);
+
+    const response = await request(server).get(syncUrl)
+      .set('Authorization', 'Bearer ' + ownerToken)
+      .query({ since: '2026-12-05T13:00:00.000Z' })
+      .expect('X-Projects-Sync-Until', checkpoint.toISOString())
+      .expect('X-Projects-Sync-Mode', 'delta')
+      .expect(200);
+    expect(response.body).toMatchObject({ data: [{ id: projectId, isActive: false }] });
+
+    await request(server).get(syncUrl)
+      .set('Authorization', 'Bearer ' + ownerToken)
+      .query({ since: 'invalid' })
+      .expect(400);
+    expect(mockManager.find).toHaveBeenCalledTimes(1);
+  });
+
+  it('returns pagination metadata on the regular project list', async () => {
+    projectRepository.findAndCount.mockResolvedValue([[{ id: projectId }], 3]);
+    const response = await request(server).get('/api/projects')
+      .set('Authorization', 'Bearer ' + ownerToken)
+      .query({ page: 2, limit: 1 })
+      .expect(200);
+
+    expect(response.body).toMatchObject({
+      data: [{ id: projectId }], metadata: { page: 2, limit: 1, total: 3, totalPages: 3 },
+    });
+    expect(response.headers).not.toHaveProperty('x-projects-sync-until');
+    expect(mockManager.find).not.toHaveBeenCalled();
   });
 
   afterAll(async () => {

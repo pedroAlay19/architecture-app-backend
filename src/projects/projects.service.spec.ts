@@ -1,7 +1,7 @@
 import { BadRequestException, NotFoundException } from '@nestjs/common';
 import { plainToInstance } from 'class-transformer';
 import { validate } from 'class-validator';
-import { Between, DataSource, ILike, MoreThan, type EntityManager, type Repository } from 'typeorm';
+import { Between, DataSource, ILike, type EntityManager, type Repository } from 'typeorm';
 import { User } from '../auth/entities/user.entity';
 import type { BudgetLookup } from '../budget/lookups/budget.lookup';
 import { BudgetCategory } from '../budget/entities/budget-category.entity';
@@ -34,34 +34,6 @@ function setup() {
 }
 
 describe('ProjectsService list', () => {
-  it('returns a complete active list with a checkpoint for the first sync', async () => {
-    const { repository, service } = setup();
-    await expect(service.syncList(contractor.id, new FindProjectsQueryDto())).resolves.toEqual({
-      projects: [], mode: 'full', nextSince: checkpoint,
-    });
-    expect(repository.find).toHaveBeenCalledWith(Project, {
-      where: { contractor: { id: contractor.id }, isActive: true },
-      order: listOrder,
-    });
-  });
-
-  it('includes changes at both boundaries without excluding inactive projects', async () => {
-    const { repository, service } = setup();
-    const since = '2026-12-05T13:00:00.000Z';
-    await expect(service.syncList(contractor.id, plainToInstance(FindProjectsQueryDto, { since })))
-      .resolves.toEqual({ projects: [], mode: 'delta', nextSince: checkpoint });
-    expect(repository.find).toHaveBeenCalledWith(Project, {
-      where: { contractor: { id: contractor.id }, updatedAt: Between(new Date(since), checkpoint) },
-      order: listOrder,
-    });
-  });
-
-  it('returns a complete list when the stored checkpoint is ahead of the server', async () => {
-    const { service } = setup();
-    const since = '2026-12-06T13:00:00.000Z';
-    await expect(service.syncList(contractor.id, plainToInstance(FindProjectsQueryDto, { since })))
-      .resolves.toEqual({ projects: [], mode: 'full', nextSince: checkpoint });
-  });
   it('transforms URL parameters, validates them, and keeps omitted pagination optional', async () => {
     const query = plainToInstance(FindProjectsQueryDto, { search: '   Manta  ', limit: '20', status: 'all' });
     expect(query).toMatchObject({ search: 'Manta', limit: 20, status: 'all' });
@@ -104,16 +76,6 @@ describe('ProjectsService list', () => {
     expect(data).toEqual({ data: [], metadata: { total: 21, page: 2, limit: 10, totalPages: 3 } });
   });
 
-  it('includes both activity states and project statuses when reading changes', async () => {
-    const { repository, service } = setup();
-    const since = '2026-12-05T13:00:00.000Z';
-    await service.findAll(contractor, plainToInstance(FindProjectsQueryDto, { status: 'all', since }));
-    expect(repository.find).toHaveBeenCalledWith({
-      where: { contractor: { id: contractor.id }, updatedAt: MoreThan(new Date(since)) },
-      order: listOrder,
-    });
-  });
-
   it('filters by the inclusive project start date range and allows any activity state', async () => {
     const { repository, service } = setup();
     await service.findAll(contractor, plainToInstance(FindProjectsQueryDto, { active: 'all', from: '2026-01-01', to: '2026-01-31' }));
@@ -124,17 +86,6 @@ describe('ProjectsService list', () => {
     await expect(service.findAll(contractor, plainToInstance(FindProjectsQueryDto, { from: '2026-02-01', to: '2026-01-31' })))
       .rejects.toBeInstanceOf(BadRequestException);
   });
-
-  it.each([{ page: 1 }, { active: 'active' as const }, { status: ProjectStatus.COMPLETED }])(
-    'rejects filters that would make the change list incomplete: %j',
-    async (filters) => {
-      const { repository, service } = setup();
-      await expect(service.findAll(contractor, plainToInstance(FindProjectsQueryDto, {
-        ...filters, since: '2026-12-05T13:00:00.000Z',
-      }))).rejects.toBeInstanceOf(BadRequestException);
-      expect(repository.find).not.toHaveBeenCalled();
-    },
-  );
 });
 
 describe('ProjectsService remove', () => {

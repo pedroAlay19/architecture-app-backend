@@ -7,6 +7,7 @@ import { AuthModule } from '../auth/auth.module';
 import { BudgetModule } from '../budget/budget.module';
 import { ProjectAccessModule } from './project-access.module';
 import { ProjectSyncClock } from './sync/project-sync-clock';
+import { ProjectSyncService } from './services/project-sync.service';
 
 @Module({
   imports: [
@@ -16,6 +17,6 @@ import { ProjectSyncClock } from './sync/project-sync-clock';
     BudgetModule
   ],
   controllers: [ProjectsController],
-  providers: [ProjectsService, ProjectSyncClock],
+  providers: [ProjectsService, ProjectSyncService, ProjectSyncClock],
 })
 export class ProjectsModule {}

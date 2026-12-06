@@ -17,7 +17,6 @@ export const MESSAGES = {
     INVALID_CREDENTIALS: 'Credenciales incorrectas',
     INVALID_START_DATE_FORMAT: 'La fecha del filtro debe tener el formato AAAA-MM-DD',
     INVALID_START_DATE_RANGE: 'La fecha inicial del filtro debe ser anterior o igual a la fecha final',
-    INVALID_SYNC_FILTERS: 'La sincronización requiere todos los estados y no admite búsqueda, fechas ni paginación',
     XLSX_REQUIRED: 'Sube un archivo .xlsx válido',
     INVALID_XLSX: 'El archivo no es un .xlsx válido',
     BUDGET_EMPTY: 'La hoja no tiene filas del presupuesto',

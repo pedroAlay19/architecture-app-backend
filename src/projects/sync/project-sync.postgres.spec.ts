@@ -6,10 +6,10 @@ import { User } from '../../auth/entities/user.entity';
 import { BudgetCategory } from '../../budget/entities/budget-category.entity';
 import { BudgetItem } from '../../budget/entities/budget-item.entity';
 import type { BudgetLookup } from '../../budget/lookups/budget.lookup';
-import { FindProjectsQueryDto } from '../dto/find-projects-query.dto';
 import { Project } from '../entities/project.entity';
 import { AddProjectSyncClock1796587200000 } from '../migrations/1796587200000-add-project-sync-clock';
 import { ProjectsService } from '../projects.service';
+import { ProjectSyncService } from '../services/project-sync.service';
 import { ProjectSyncClock } from './project-sync-clock';
 
 const url = process.env.PROJECT_SYNC_TEST_DATABASE_URL;
@@ -27,6 +27,7 @@ describePostgres('project synchronization on PostgreSQL', () => {
   let source: DataSource;
   let clock: ProjectSyncClock;
   let service: ProjectsService;
+  let syncService: ProjectSyncService;
   let projects: Repository<Project>;
   let contractor: User;
 
@@ -45,6 +46,7 @@ describePostgres('project synchronization on PostgreSQL', () => {
     projects = source.getRepository(Project);
     clock = new ProjectSyncClock(source);
     service = new ProjectsService(projects, {} as BudgetLookup, clock);
+    syncService = new ProjectSyncService(clock);
     contractor = await source.getRepository(User).save({
       email: 'sync@example.invalid', fullName: 'Test User', password: 'fixture',
     });
@@ -81,8 +83,7 @@ describePostgres('project synchronization on PostgreSQL', () => {
     const [initial] = await Promise.all([reading, deleting]);
     expect(initial.project.isActive).toBe(true);
 
-    const query = Object.assign(new FindProjectsQueryDto(), { since: initial.checkpoint.toISOString() });
-    const delta = await service.syncList(contractor.id, query);
+    const delta = await syncService.syncList(contractor.id, initial.checkpoint.toISOString());
     expect(delta.mode).toBe('delta');
     expect(delta.projects).toEqual([expect.objectContaining({ id, isActive: false })]);
     expect(delta.projects[0].updatedAt.getTime()).toBeGreaterThan(initial.checkpoint.getTime());
@@ -94,14 +95,13 @@ describePostgres('project synchronization on PostgreSQL', () => {
       startDate: '2026-12-05', durationDays: 10, totalBudget: 100,
     };
     const { id } = await service.create(input, contractor);
-    const initial = await service.syncList(contractor.id, new FindProjectsQueryDto());
+    const initial = await syncService.syncList(contractor.id);
     const project = await projects.findOneByOrFail({ id });
 
     await service.update(project, { name: 'Obra editada' }, contractor.id);
     const created = await service.create({ ...input, name: 'Obra nueva' }, contractor);
 
-    const query = Object.assign(new FindProjectsQueryDto(), { since: initial.nextSince.toISOString() });
-    const delta = await service.syncList(contractor.id, query);
+    const delta = await syncService.syncList(contractor.id, initial.nextSince.toISOString());
     expect(delta.projects).toHaveLength(2);
     expect(delta.projects).toEqual(expect.arrayContaining([
       expect.objectContaining({ id, name: 'Obra editada', isActive: true }),
