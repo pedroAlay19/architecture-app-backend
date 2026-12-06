@@ -27,7 +27,7 @@ export class BudgetService {
   async createFromPreview(projectId: string, dto: CreateBudgetDto) {
     const itemCount = dto.categories.reduce((sum, c) => sum + c.items.length, 0);
     if (itemCount > MAX_ITEMS) {
-      throw new BadRequestException(MESSAGES.BUDGET.TOO_MANY_ITEMS(MAX_ITEMS));
+      throw new BadRequestException(MESSAGES.RULES.TOO_MANY_BUDGET_ITEMS(MAX_ITEMS));
     }
 
     await this.dataSource.transaction(async (manager) => {
@@ -35,13 +35,13 @@ export class BudgetService {
         where: { id: projectId, isActive: true },
         lock: {mode: 'pessimistic_write'}
       });
-      if (!project) throw new NotFoundException(MESSAGES.PROJECTS.NOT_FOUND);
+      if (!project) throw new NotFoundException(MESSAGES.COMMON.NOT_FOUND);
 
       const existing = await manager.count(BudgetCategory, {
         where: { project: { id: projectId } },
       });
 
-      if (existing > 0) throw new ConflictException(MESSAGES.BUDGET.ALREADY_EXISTS);
+      if (existing > 0) throw new ConflictException(MESSAGES.RULES.BUDGET_ALREADY_EXISTS);
 
       const categories = toCategoryEntities(dto.categories).map((category) => 
         manager.create(BudgetCategory, {...category, project: { id: projectId }})

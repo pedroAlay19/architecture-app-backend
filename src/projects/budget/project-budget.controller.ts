@@ -16,7 +16,7 @@ export class ProjectBudgetController {
   constructor(private readonly projectBudgetService: ProjectBudgetService) {}
 
   @Post('preview')
-  @ResponseMessage(MESSAGES.BUDGET.PREVIEW)
+  @ResponseMessage(MESSAGES.COMMON.FOUND)
   @UseInterceptors(FileInterceptor('file', { limits: { fileSize: 5 * 1024 * 1024 } }))
   preview(
     @CurrentProject() project: Project,
@@ -26,13 +26,13 @@ export class ProjectBudgetController {
   }
 
   @Post()
-  @ResponseMessage(MESSAGES.BUDGET.CREATED)
+  @ResponseMessage(MESSAGES.COMMON.CREATED)
   create(@CurrentProject() project: Project, @Body() dto: CreateBudgetDto) {
     return this.projectBudgetService.create(project.id, dto);
   }
 
   @Delete()
-  @ResponseMessage(MESSAGES.BUDGET.DELETED)
+  @ResponseMessage(MESSAGES.COMMON.DELETED)
   remove(@CurrentProject() project: Project) {
     return this.projectBudgetService.remove(project.id);
   }

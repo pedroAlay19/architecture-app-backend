@@ -6,6 +6,7 @@ import { InjectRepository } from "@nestjs/typeorm";
 import { Repository } from "typeorm";
 import { ConfigService } from "@nestjs/config";
 import { Injectable, UnauthorizedException } from "@nestjs/common";
+import { MESSAGES } from "../../common/constants/messages.constants";
 
 @Injectable()
 export class JwtStrategy extends PassportStrategy(Strategy) {
@@ -26,11 +27,9 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
 
     const user = await this.userRepository.findOneBy({id});
 
-    if (!user)
-        throw new UnauthorizedException('Token not valid');
-
-    if (!user.isActive)
-        throw new UnauthorizedException('User is inactive, talk with an admin')
+    if (!user?.isActive) {
+      throw new UnauthorizedException(MESSAGES.COMMON.UNAUTHORIZED);
+    }
     
     return user;
   }

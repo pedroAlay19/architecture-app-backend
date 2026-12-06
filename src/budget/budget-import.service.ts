@@ -23,12 +23,12 @@ export class BudgetImportService {
     try {
       await workbook.xlsx.load(buffer as unknown as ExcelJS.Buffer);
     } catch {
-      throw new BadRequestException(MESSAGES.FILES.INVALID_FILE);
+      throw new BadRequestException(MESSAGES.RULES.INVALID_XLSX);
     }
 
     const sheet = workbook.getWorksheet(SHEET_NAME);
     if (!sheet) {
-      throw new BadRequestException(MESSAGES.BUDGET.SHEET_NOT_FOUND(SHEET_NAME));
+      throw new BadRequestException(MESSAGES.RULES.SHEET_NOT_FOUND(SHEET_NAME));
     }
 
     const columns = this.mapColumns(sheet);
@@ -72,7 +72,7 @@ export class BudgetImportService {
 
       itemCount++;
       if (itemCount > MAX_ITEMS) {
-        throw new BadRequestException(MESSAGES.BUDGET.TOO_MANY_ITEMS(MAX_ITEMS));
+        throw new BadRequestException(MESSAGES.RULES.TOO_MANY_BUDGET_ITEMS(MAX_ITEMS));
       }
 
       const qty = round4(quantity!);
@@ -116,7 +116,7 @@ export class BudgetImportService {
     }
 
     if (itemCount === 0) {
-      throw new BadRequestException(MESSAGES.BUDGET.EMPTY);
+      throw new BadRequestException(MESSAGES.RULES.BUDGET_EMPTY);
     }
 
     const categories = Array.from(groups.values()).map((category) => ({
@@ -148,7 +148,7 @@ export class BudgetImportService {
         .filter((c) => c.required && !columns[c.field])
         .map((c) => c.label);
     if (missing.length) {
-      throw new BadRequestException(MESSAGES.BUDGET.MISSING_COLUMNS(missing));
+      throw new BadRequestException(MESSAGES.RULES.MISSING_COLUMNS(missing));
     }
 
     return columns;

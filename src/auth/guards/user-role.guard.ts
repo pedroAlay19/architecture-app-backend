@@ -3,6 +3,7 @@ import { Reflector } from '@nestjs/core';
 import { Observable } from 'rxjs';
 import { User } from '../entities/user.entity';
 import { META_ROLES } from '../decorators/role-protected.decorator';
+import { MESSAGES } from '../../common/constants/messages.constants';
 
 @Injectable()
 export class UserRoleGuard implements CanActivate {
@@ -23,7 +24,7 @@ export class UserRoleGuard implements CanActivate {
     if (validRoles.length === 0) return true; 
 
     if (!user)
-      throw new BadRequestException('User not found');
+      throw new BadRequestException(MESSAGES.COMMON.INVALID_REQUEST);
 
     for (const role of user.roles) {
       if (validRoles.includes(role)) {
@@ -31,6 +32,6 @@ export class UserRoleGuard implements CanActivate {
       }
     }
 
-    throw new ForbiddenException(`User ${user.fullName} need a valid role: [${validRoles}]`);
+    throw new ForbiddenException(MESSAGES.COMMON.FORBIDDEN);
   }
 }

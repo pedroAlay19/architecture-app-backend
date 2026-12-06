@@ -29,7 +29,7 @@ export function buildProjectFilters(
 
 function startDateRange(from?: string, to?: string) {
   if (from && to) {
-    if (from > to) throw new BadRequestException(MESSAGES.PROJECTS.INVALID_START_DATE_RANGE);
+    if (from > to) throw new BadRequestException(MESSAGES.RULES.INVALID_START_DATE_RANGE);
     return Between(from, to);
   }
   if (from) return MoreThanOrEqual(from);
@@ -40,7 +40,7 @@ function buildSyncFilters(contractorId: string, since: string, query: FindProjec
   const { active, status, search, from, to, pagination } = query;
   if ((active && active !== 'all') || (status && status !== 'all') ||
       search || from || to || pagination) {
-    throw new BadRequestException(MESSAGES.PROJECTS.INVALID_SYNC_FILTERS);
+    throw new BadRequestException(MESSAGES.RULES.INVALID_SYNC_FILTERS);
   }
   return { contractor: { id: contractorId }, updatedAt: MoreThan(new Date(since)) };
 }

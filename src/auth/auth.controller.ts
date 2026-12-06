@@ -10,13 +10,13 @@ export class AuthController {
   constructor(private readonly authService: AuthService) {}
 
   @Post('register')
-  @ResponseMessage(MESSAGES.AUTH.REGISTERED)
+  @ResponseMessage(MESSAGES.COMMON.CREATED)
   createUser(@Body() createAuthDto: CreateUserDto) {
     return this.authService.create(createAuthDto);
   }
 
   @Post('login')
-  @ResponseMessage(MESSAGES.AUTH.LOGIN)
+  @ResponseMessage(MESSAGES.COMMON.SUCCESS)
   loginUser(@Body() loginUserDto: LoginUserDto) {
     return this.authService.login(loginUserDto);
   }

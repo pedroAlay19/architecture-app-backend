@@ -51,7 +51,7 @@ export class ProjectsService {
         const existing = await this.findOwnedById(id, contractor);
         if (existing) return { id: existing.id };
       }
-      throw new InternalServerErrorException('Could not create the project');
+      throw new InternalServerErrorException(MESSAGES.COMMON.INTERNAL_ERROR, { cause: error });
     }
   }
 
@@ -63,7 +63,7 @@ export class ProjectsService {
     });
     if (!existing) return null;
     if (existing.contractor.id !== contractor.id) {
-      throw new ConflictException(MESSAGES.PROJECTS.ID_CONFLICT);
+      throw new ConflictException(MESSAGES.COMMON.ALREADY_EXISTS);
     }
     return existing;
   }
@@ -93,7 +93,7 @@ export class ProjectsService {
         where: { id: project.id, isActive: true },
         lock: { mode: 'pessimistic_write' },
       });
-      if (!activeProject) throw new NotFoundException(MESSAGES.PROJECTS.NOT_FOUND);
+      if (!activeProject) throw new NotFoundException(MESSAGES.COMMON.NOT_FOUND);
 
       Object.assign(activeProject, changes);
       activeProject.estimatedEndDate = this.calculateEstimatedEndDate(
@@ -109,7 +109,7 @@ export class ProjectsService {
     if (result.affected) return;
 
     if (!await this.projectRepository.existsBy(ownedProject)) {
-      throw new NotFoundException(MESSAGES.PROJECTS.NOT_FOUND);
+      throw new NotFoundException(MESSAGES.COMMON.NOT_FOUND);
     }
   }
 

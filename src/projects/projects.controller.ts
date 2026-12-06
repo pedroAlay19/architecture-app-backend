@@ -19,7 +19,7 @@ export class ProjectsController {
 
   @Post()
   @Auth(ValidRoles.architect)
-  @ResponseMessage(MESSAGES.PROJECTS.CREATED)
+  @ResponseMessage(MESSAGES.COMMON.CREATED)
   create(
     @Body() createProjectDto: CreateProjectDto,
     @GetUser() contractor: User
@@ -29,7 +29,7 @@ export class ProjectsController {
 
   @Get()
   @Auth(ValidRoles.architect)
-  @ResponseMessage(MESSAGES.PROJECTS.LIST)
+  @ResponseMessage(MESSAGES.COMMON.FOUND)
   findAll(
     @GetUser() contractor: User,
     @Query() query: FindProjectsQueryDto,
@@ -39,14 +39,14 @@ export class ProjectsController {
 
   @Get(':projectId')
   @ProjectAuth(ValidRoles.architect)
-  @ResponseMessage(MESSAGES.PROJECTS.FOUND)
+  @ResponseMessage(MESSAGES.COMMON.FOUND)
   findOne(@CurrentProject() project: Project) {
     return this.projectsService.findOne(project);
   }
 
   @Patch(':projectId')
   @ProjectAuth(ValidRoles.architect)
-  @ResponseMessage(MESSAGES.PROJECTS.UPDATED)
+  @ResponseMessage(MESSAGES.COMMON.UPDATED)
   update(
     @CurrentProject() project: Project,
     @Body() updateProjectDto: UpdateProjectDto,
@@ -58,7 +58,7 @@ export class ProjectsController {
   // un DELETE (reintento del cliente) debe responder bien, no 404.
   @Delete(':projectId')
   @Auth(ValidRoles.architect)
-  @ResponseMessage(MESSAGES.PROJECTS.DELETED)
+  @ResponseMessage(MESSAGES.COMMON.DEACTIVATED)
   remove(
     @Param('projectId', ParseUUIDPipe) projectId: string,
     @GetUser() contractor: User,

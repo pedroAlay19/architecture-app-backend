@@ -15,7 +15,7 @@ export class ProjectBudgetService {
     async preview(projectId: string, buffer: Buffer) {
     
         if (await this.budgetService.hasBudget(projectId)) {
-          throw new ConflictException(MESSAGES.BUDGET.ALREADY_EXISTS);
+          throw new ConflictException(MESSAGES.RULES.BUDGET_ALREADY_EXISTS);
         }
     
         return this.budgetImportService.preview(buffer);

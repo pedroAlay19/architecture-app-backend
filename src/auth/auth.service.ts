@@ -48,7 +48,7 @@ export class AuthService {
       });
 
       if (!user || !bcrypt.compareSync(password, user.password))
-        throw new UnauthorizedException(MESSAGES.AUTH.INVALID_CREDENTIALS);
+        throw new UnauthorizedException(MESSAGES.RULES.INVALID_CREDENTIALS);
 
       const { password: _, ...safeUser } = user;
 
@@ -63,10 +63,10 @@ export class AuthService {
     return token;
   }
 
-  private handleDBError(error: any): never {
-    if (error.code == '23505')
-      throw new BadRequestException(MESSAGES.AUTH.EMAIL_ALREADY_EXISTS);
+  private handleDBError(error: unknown): never {
+    if (typeof error === 'object' && error !== null && 'code' in error && error.code === '23505')
+      throw new BadRequestException(MESSAGES.COMMON.ALREADY_EXISTS);
 
-    throw new BadRequestException('Error interno al procesar la solicitud');
+    throw new BadRequestException(MESSAGES.COMMON.INVALID_REQUEST);
   }
 }

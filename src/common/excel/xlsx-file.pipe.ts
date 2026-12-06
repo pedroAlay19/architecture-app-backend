@@ -7,5 +7,5 @@ export const xlsxFilePipe = () =>
   new ParseFilePipe({
     validators: [new FileTypeValidator({ fileType: XLSX_MIME })],
     exceptionFactory: () =>
-      new BadRequestException(MESSAGES.FILES.XLSX_REQUIRED),
+      new BadRequestException(MESSAGES.RULES.XLSX_REQUIRED),
   });

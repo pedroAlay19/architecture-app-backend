@@ -25,12 +25,12 @@ export class FindProjectsQueryDto extends OptionalPaginationQueryDto {
 
   @IsOptional()
   @IsDateString({ strict: true })
-  @Matches(DATE_ONLY, { message: MESSAGES.PROJECTS.INVALID_START_DATE_FORMAT })
+  @Matches(DATE_ONLY, { message: MESSAGES.RULES.INVALID_START_DATE_FORMAT })
   from?: string;
 
   @IsOptional()
   @IsDateString({ strict: true })
-  @Matches(DATE_ONLY, { message: MESSAGES.PROJECTS.INVALID_START_DATE_FORMAT })
+  @Matches(DATE_ONLY, { message: MESSAGES.RULES.INVALID_START_DATE_FORMAT })
   to?: string;
 
   @IsOptional()

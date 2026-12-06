@@ -8,9 +8,10 @@ import {
 import { Reflector } from '@nestjs/core';
 import type { Response } from 'express';
 import { map, Observable } from 'rxjs';
-import { ApiResponse } from '../interfaces/api-response.interface.js';
-import { PaginatedResult } from '../interfaces/paginated-result.interface.js';
-import { RESPONSE_MESSAGE_KEY } from '../decorators/response-message.decorator.js';
+import { MESSAGES } from '../constants/messages.constants';
+import { RESPONSE_MESSAGE_KEY } from '../decorators/response-message.decorator';
+import type { ApiResponse } from '../interfaces/api-response.interface';
+import type { PaginatedResult } from '../interfaces/paginated-result.interface';
 
 const METADATA_KEYS = ['total', 'page', 'limit', 'totalPages'] as const;
 
@@ -45,7 +46,7 @@ export class ResponseInterceptor
       this.reflector.getAllAndOverride<string>(RESPONSE_MESSAGE_KEY, [
         context.getHandler(),
         context.getClass(),
-      ]) ?? 'OK';
+      ]) ?? MESSAGES.COMMON.SUCCESS;
 
     const response = context.switchToHttp().getResponse<Response>();
 
