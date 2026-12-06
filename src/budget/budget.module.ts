@@ -4,11 +4,20 @@ import { BudgetImportService } from './budget-import.service';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { BudgetCategory } from './entities/budget-category.entity';
 import { BudgetItem } from './entities/budget-item.entity';
+import { AuthModule } from '../auth/auth.module';
+import { ProjectAccessModule } from '../projects/project-access.module';
+import { BudgetController } from './budget.controller';
+import { BudgetLookup } from './lookups/budget.lookup';
+import { PreviewBudgetImportUseCase } from './use-cases/preview-budget-import.use-case';
 
 @Module({
   imports: [
-    TypeOrmModule.forFeature([BudgetCategory, BudgetItem])],
-  providers: [BudgetService, BudgetImportService],
-  exports: [BudgetImportService, BudgetService],
+    AuthModule,
+    ProjectAccessModule,
+    TypeOrmModule.forFeature([BudgetCategory, BudgetItem]),
+  ],
+  controllers: [BudgetController],
+  providers: [BudgetService, BudgetImportService, BudgetLookup, PreviewBudgetImportUseCase],
+  exports: [BudgetLookup],
 })
 export class BudgetModule {}

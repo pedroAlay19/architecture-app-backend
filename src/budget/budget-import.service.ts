@@ -32,7 +32,6 @@ export class BudgetImportService {
     }
 
     const columns = this.mapColumns(sheet);
-    console.log(columns);
 
     const errors: string[] = [];
     const warnings: string[] = [];

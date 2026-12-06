@@ -5,8 +5,6 @@ import { TypeOrmModule } from '@nestjs/typeorm';
 import { Project } from './entities/project.entity';
 import { AuthModule } from '../auth/auth.module';
 import { BudgetModule } from '../budget/budget.module';
-import { ProjectBudgetController } from './budget/project-budget.controller';
-import { ProjectBudgetService } from './budget/project-budget.service';
 import { ProjectAccessModule } from './project-access.module';
 
 @Module({
@@ -16,7 +14,7 @@ import { ProjectAccessModule } from './project-access.module';
     ProjectAccessModule,
     BudgetModule
   ],
-  controllers: [ProjectsController, ProjectBudgetController],
-  providers: [ProjectsService, ProjectBudgetService],
+  controllers: [ProjectsController],
+  providers: [ProjectsService],
 })
 export class ProjectsModule {}

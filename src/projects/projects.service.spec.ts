@@ -3,7 +3,7 @@ import { plainToInstance } from 'class-transformer';
 import { validate } from 'class-validator';
 import { Between, DataSource, ILike, MoreThan, type Repository } from 'typeorm';
 import { User } from '../auth/entities/user.entity';
-import type { BudgetService } from '../budget/budget.service';
+import type { BudgetLookup } from '../budget/lookups/budget.lookup';
 import { BudgetCategory } from '../budget/entities/budget-category.entity';
 import { BudgetItem } from '../budget/entities/budget-item.entity';
 import { FindProjectsQueryDto } from './dto/find-projects-query.dto';
@@ -22,7 +22,7 @@ function setup() {
   };
   const service = new ProjectsService(
     repository as unknown as Repository<Project>,
-    {} as BudgetService,
+    {} as BudgetLookup,
   );
   return { repository, service };
 }

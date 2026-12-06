@@ -6,7 +6,7 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { Project } from './entities/project.entity';
 import { Repository } from 'typeorm';
 import { User } from '../auth/entities/user.entity';
-import { BudgetService } from '../budget/budget.service';
+import { BudgetLookup } from '../budget/lookups/budget.lookup';
 import { buildPagination } from '../common/utils/paginate.util';
 import { buildProjectFilters } from './utils/build-project-filters';
 import type { PaginatedResult } from '../common/interfaces/paginated-result.interface';
@@ -20,7 +20,7 @@ export class ProjectsService {
     @InjectRepository(Project)
     private readonly projectRepository: Repository<Project>,
 
-    private readonly budgetService: BudgetService
+    private readonly budgetLookup: BudgetLookup
   ) {}
 
   async create(createProjectDto: CreateProjectDto, contractor: User) {
@@ -114,7 +114,7 @@ export class ProjectsService {
   }
 
   async findOne(project: Project) {
-    const budget = await this.budgetService.getTree(project.id);
+    const budget = await this.budgetLookup.getTree(project.id);
 
     return {
       ...project,
