@@ -3,10 +3,15 @@ import { MESSAGES } from '../common/constants/messages.constants';
 import { CreateProjectDto } from './dto/create-project.dto';
 import { UpdateProjectDto } from './dto/update-project.dto';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Project, ProjectStatus } from './entities/project.entity';
-import { MoreThan, Repository } from 'typeorm';
+import { Project } from './entities/project.entity';
+import { Repository } from 'typeorm';
 import { User } from '../auth/entities/user.entity';
 import { BudgetService } from '../budget/budget.service';
+import { DEFAULT_PAGE, DEFAULT_PAGE_LIMIT } from '../common/dto/pagination-query.dto';
+import { buildPagination } from '../common/utils/paginate.util';
+import { buildProjectFilters } from './utils/project-filters';
+import type { PaginatedResult } from '../common/interfaces/paginated-result.interface';
+import type { FindProjectsQueryDto } from './dto/find-projects-query.dto';
 
 
 @Injectable()
@@ -56,8 +61,6 @@ export class ProjectsService {
     const existing = await this.projectRepository.findOne({
       where: { id },
       relations: { contractor: true },
-      // Incluye borrados: su id sigue ocupado y un reintento del create no debe fallar.
-      withDeleted: true,
     });
     if (!existing) return null;
     if (existing.contractor.id !== contractor.id) {
@@ -66,39 +69,49 @@ export class ProjectsService {
     return existing;
   }
 
-  // Sin `since`: los proyectos vigentes. Con `since`: solo lo que cambió después de
-  // esa fecha, incluidos los borrados (traen deletedAt) para que el cliente los quite.
-  async findAll(contractor: User, status?: ProjectStatus, since?: Date) {
-    return await this.projectRepository.find({
-      where: {
-        contractor: {id: contractor.id},
-        ...(status && {status}),
-        ...(since && {updatedAt: MoreThan(since)}),
-      },
-      withDeleted: !!since,
-      order: {createdAt: 'DESC'}
+  async findAll(contractor: User, query: FindProjectsQueryDto): Promise<Project[] | PaginatedResult<Project>> {
+    const where = buildProjectFilters(contractor.id, query);
+    const order = { createdAt: 'DESC', id: 'DESC' } as const;
+
+    if (query.page === undefined && query.limit === undefined) {
+      return this.projectRepository.find({ where, order });
+    }
+
+    const page = query.page ?? DEFAULT_PAGE;
+    const limit = query.limit ?? DEFAULT_PAGE_LIMIT;
+    const [data, total] = await this.projectRepository.findAndCount({
+      where, order, skip: (page - 1) * limit, take: limit,
     });
+    return { data, metadata: buildPagination(total, page, limit) };
   }
 
   async update(project: Project, updateProjectDto: UpdateProjectDto) {
     const changes = Object.fromEntries(
       Object.entries(updateProjectDto).filter(([, value]) => value !== undefined),
     );
-    Object.assign(project, changes);
-    project.estimatedEndDate = this.calculateEstimatedEndDate(project.startDate, project.durationDays);
+    return this.projectRepository.manager.transaction(async (manager) => {
+      const activeProject = await manager.findOne(Project, {
+        where: { id: project.id, isActive: true },
+        lock: { mode: 'pessimistic_write' },
+      });
+      if (!activeProject) throw new NotFoundException(MESSAGES.PROJECTS.NOT_FOUND);
 
-    return await this.projectRepository.save(project);
+      Object.assign(activeProject, changes);
+      activeProject.estimatedEndDate = this.calculateEstimatedEndDate(
+        activeProject.startDate, activeProject.durationDays,
+      );
+      return manager.save(activeProject);
+    });
   }
 
   async remove(id: string, contractor: User) {
-    const project = await this.projectRepository.findOne({
-      where: { id, contractor: { id: contractor.id } },
-      withDeleted: true,
-    });
-    if (!project) throw new NotFoundException(MESSAGES.PROJECTS.NOT_FOUND);
+    const ownedProject = { id, contractor: { id: contractor.id } };
+    const result = await this.projectRepository.update({ ...ownedProject, isActive: true }, { isActive: false });
+    if (result.affected) return;
 
-    // Ya estaba borrado: no se toca, para no mover su updatedAt.
-    if (!project.deletedAt) await this.projectRepository.softDelete({ id });
+    if (!await this.projectRepository.existsBy(ownedProject)) {
+      throw new NotFoundException(MESSAGES.PROJECTS.NOT_FOUND);
+    }
   }
 
   async findOne(project: Project) {

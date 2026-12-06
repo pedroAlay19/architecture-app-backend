@@ -30,7 +30,7 @@ export class ProjectAccessGuard implements CanActivate {
     if (!isUUID(projectId)) throw new NotFoundException(MESSAGES.PROJECTS.NOT_FOUND);
 
     const project = await this.projectRepository.findOne({
-      where: { id: projectId, contractor: { id: user.id } },
+      where: { id: projectId, contractor: { id: user.id }, isActive: true },
     });
     if (!project) throw new NotFoundException(MESSAGES.PROJECTS.NOT_FOUND);
 

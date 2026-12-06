@@ -1,4 +1,4 @@
-import { BadRequestException, ConflictException, Injectable } from '@nestjs/common';
+import { BadRequestException, ConflictException, Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { BudgetCategory } from './entities/budget-category.entity';
 import { DataSource, Repository } from 'typeorm';
@@ -31,10 +31,11 @@ export class BudgetService {
     }
 
     await this.dataSource.transaction(async (manager) => {
-      await manager.findOne(Project, {
-        where: {id: projectId},
+      const project = await manager.findOne(Project, {
+        where: { id: projectId, isActive: true },
         lock: {mode: 'pessimistic_write'}
       });
+      if (!project) throw new NotFoundException(MESSAGES.PROJECTS.NOT_FOUND);
 
       const existing = await manager.count(BudgetCategory, {
         where: { project: { id: projectId } },

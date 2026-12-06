@@ -13,6 +13,9 @@ export const MESSAGES = {
     UPDATED: 'Proyecto actualizado correctamente',
     DELETED: 'Proyecto eliminado correctamente',
     ID_CONFLICT: 'El identificador del proyecto ya está en uso',
+    INVALID_START_DATE_FORMAT: 'La fecha del filtro debe tener el formato AAAA-MM-DD',
+    INVALID_START_DATE_RANGE: 'La fecha inicial del filtro debe ser anterior o igual a la fecha final',
+    INVALID_SYNC_FILTERS: 'La sincronización con since requiere todos los estados y no admite búsqueda, fechas ni paginación',
   },
   FILES: {
     XLSX_REQUIRED: 'Sube un archivo .xlsx válido en el campo "file"',

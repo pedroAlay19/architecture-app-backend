@@ -5,6 +5,7 @@ import { AuthModule } from './auth/auth.module';
 import { ProjectsModule } from './projects/projects.module';
 import { BudgetModule } from './budget/budget.module';
 import { CommonModule } from './common/common.module';
+import { UseProjectActivity1796515200000 } from './projects/migrations/1796515200000-use-project-activity';
 
 @Module({
   imports: [
@@ -17,6 +18,8 @@ import { CommonModule } from './common/common.module';
       username: process.env.DB_USERNAME,
       password: process.env.DB_PASSWORD,
       autoLoadEntities: true,
+      migrations: [UseProjectActivity1796515200000],
+      migrationsRun: true,
       synchronize: true, // No en produccion!
     }),
     AuthModule,
