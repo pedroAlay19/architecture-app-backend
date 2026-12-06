@@ -34,6 +34,10 @@ export class FindProjectsQueryDto extends OptionalPaginationQueryDto {
   to?: string;
 
   @IsOptional()
+  @IsIn(['true'])
+  sync?: 'true';
+
+  @IsOptional()
   @IsDateString({ strict: true })
   since?: string;
 }

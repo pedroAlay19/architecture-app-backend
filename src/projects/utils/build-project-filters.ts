@@ -37,10 +37,14 @@ function startDateRange(from?: string, to?: string) {
 }
 
 function buildSyncFilters(contractorId: string, since: string, query: FindProjectsQueryDto) {
+  assertSyncFilters(query);
+  return { contractor: { id: contractorId }, updatedAt: MoreThan(new Date(since)) };
+}
+
+export function assertSyncFilters(query: FindProjectsQueryDto): void {
   const { active, status, search, from, to, pagination } = query;
   if ((active && active !== 'all') || (status && status !== 'all') ||
       search || from || to || pagination) {
     throw new BadRequestException(MESSAGES.RULES.INVALID_SYNC_FILTERS);
   }
-  return { contractor: { id: contractorId }, updatedAt: MoreThan(new Date(since)) };
 }

@@ -4,14 +4,17 @@ import { CreateProjectDto } from './dto/create-project.dto';
 import { UpdateProjectDto } from './dto/update-project.dto';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Project } from './entities/project.entity';
-import { Repository } from 'typeorm';
+import { Between, Repository } from 'typeorm';
 import { User } from '../auth/entities/user.entity';
 import { BudgetLookup } from '../budget/lookups/budget.lookup';
 import { buildPagination } from '../common/utils/paginate.util';
-import { buildProjectFilters } from './utils/build-project-filters';
+import { assertSyncFilters, buildProjectFilters } from './utils/build-project-filters';
+import { ProjectSyncClock } from './sync/project-sync-clock';
 import type { PaginatedResult } from '../common/interfaces/paginated-result.interface';
 import type { FindProjectsQueryDto } from './dto/find-projects-query.dto';
+import type { ProjectSyncBatch } from './interfaces/project-sync-batch.interface';
 
+const PROJECT_ORDER = { createdAt: 'DESC', id: 'DESC' } as const;
 
 @Injectable()
 export class ProjectsService {
@@ -20,7 +23,8 @@ export class ProjectsService {
     @InjectRepository(Project)
     private readonly projectRepository: Repository<Project>,
 
-    private readonly budgetLookup: BudgetLookup
+    private readonly budgetLookup: BudgetLookup,
+    private readonly syncClock: ProjectSyncClock,
   ) {}
 
   async create(createProjectDto: CreateProjectDto, contractor: User) {
@@ -43,7 +47,10 @@ export class ProjectsService {
     });
 
     try {
-      const saved = await this.projectRepository.save(project);
+      const saved = await this.syncClock.run(contractor.id, (manager, checkpoint) => {
+        project.updatedAt = checkpoint;
+        return manager.save(project);
+      });
       return { id: saved.id };
     } catch (error) {
       // Dos reintentos simultáneos con el mismo id: el segundo choca con la PK.
@@ -70,7 +77,7 @@ export class ProjectsService {
 
   async findAll(contractor: User, query: FindProjectsQueryDto): Promise<Project[] | PaginatedResult<Project>> {
     const where = buildProjectFilters(contractor.id, query);
-    const order = { createdAt: 'DESC', id: 'DESC' } as const;
+    const order = PROJECT_ORDER;
     const { pagination } = query;
 
     if (!pagination) {
@@ -84,11 +91,26 @@ export class ProjectsService {
     return { data, metadata: buildPagination(total, page, limit) };
   }
 
-  async update(project: Project, updateProjectDto: UpdateProjectDto) {
+  async syncList(contractorId: string, query: FindProjectsQueryDto): Promise<ProjectSyncBatch> {
+    assertSyncFilters(query);
+    const since = query.since ? new Date(query.since) : undefined;
+
+    return this.syncClock.run(contractorId, async (manager, nextSince) => {
+      const contractor = { id: contractorId };
+      const isDelta = since !== undefined && since <= nextSince;
+      const where = isDelta
+        ? { contractor, updatedAt: Between(since, nextSince) }
+        : { contractor, isActive: true };
+      const projects = await manager.find(Project, { where, order: PROJECT_ORDER });
+      return { projects, nextSince, mode: isDelta ? 'delta' : 'full' };
+    });
+  }
+
+  async update(project: Project, updateProjectDto: UpdateProjectDto, contractorId: string) {
     const changes = Object.fromEntries(
       Object.entries(updateProjectDto).filter(([, value]) => value !== undefined),
     );
-    return this.projectRepository.manager.transaction(async (manager) => {
+    return this.syncClock.run(contractorId, async (manager, checkpoint) => {
       const activeProject = await manager.findOne(Project, {
         where: { id: project.id, isActive: true },
         lock: { mode: 'pessimistic_write' },
@@ -99,18 +121,24 @@ export class ProjectsService {
       activeProject.estimatedEndDate = this.calculateEstimatedEndDate(
         activeProject.startDate, activeProject.durationDays,
       );
+      activeProject.updatedAt = checkpoint;
       return manager.save(activeProject);
     });
   }
 
   async remove(id: string, contractor: User) {
     const ownedProject = { id, contractor: { id: contractor.id } };
-    const result = await this.projectRepository.update({ ...ownedProject, isActive: true }, { isActive: false });
-    if (result.affected) return;
-
-    if (!await this.projectRepository.existsBy(ownedProject)) {
-      throw new NotFoundException(MESSAGES.COMMON.NOT_FOUND);
-    }
+    return this.syncClock.run(contractor.id, async (manager, checkpoint) => {
+      const result = await manager.update(
+        Project,
+        { ...ownedProject, isActive: true },
+        { isActive: false, updatedAt: checkpoint },
+      );
+      if (result.affected) return;
+      if (!await manager.existsBy(Project, ownedProject)) {
+        throw new NotFoundException(MESSAGES.COMMON.NOT_FOUND);
+      }
+    });
   }
 
   async findOne(project: Project) {

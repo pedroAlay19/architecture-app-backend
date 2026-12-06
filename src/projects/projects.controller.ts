@@ -1,4 +1,5 @@
-import { Controller, Get, Post, Body, Query, Patch, Delete, Param, ParseUUIDPipe } from '@nestjs/common';
+import { Controller, Get, Post, Body, Query, Patch, Delete, Param, ParseUUIDPipe, Res } from '@nestjs/common';
+import type { Response } from 'express';
 import { ProjectsService } from './projects.service';
 import { CreateProjectDto } from './dto/create-project.dto';
 import { UpdateProjectDto } from './dto/update-project.dto';
@@ -30,11 +31,17 @@ export class ProjectsController {
   @Get()
   @Auth(ValidRoles.architect)
   @ResponseMessage(MESSAGES.COMMON.FOUND)
-  findAll(
+  async findAll(
     @GetUser() contractor: User,
     @Query() query: FindProjectsQueryDto,
+    @Res({ passthrough: true }) response: Response,
   ) {
-    return this.projectsService.findAll(contractor, query);
+    if (query.sync !== 'true') return this.projectsService.findAll(contractor, query);
+
+    const { projects, nextSince, mode } = await this.projectsService.syncList(contractor.id, query);
+    response.setHeader('X-Projects-Sync-Until', nextSince.toISOString());
+    response.setHeader('X-Projects-Sync-Mode', mode);
+    return projects;
   }
 
   @Get(':projectId')
@@ -50,8 +57,9 @@ export class ProjectsController {
   update(
     @CurrentProject() project: Project,
     @Body() updateProjectDto: UpdateProjectDto,
+    @GetUser() contractor: User,
   ) {
-    return this.projectsService.update(project, updateProjectDto);
+    return this.projectsService.update(project, updateProjectDto, contractor.id);
   }
 
   // Sin ProjectAccessGuard: ese guard no ve los proyectos ya borrados, y repetir
