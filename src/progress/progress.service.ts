@@ -15,6 +15,7 @@ import type { ProgressSummary } from './interfaces/progress-summary.interface';
 import type { ProgressEntryResponse } from './interfaces/progress-entry-response.interface';
 import { toProgressEntryResponse } from './mappers/progress-entry.mapper';
 import { validateLocationCoordinates } from './utils/validate-location-coordinates';
+import { validateRecordedAt } from './utils/validate-recorded-at';
 
 @Injectable()
 export class ProgressService {
@@ -112,7 +113,10 @@ export class ProgressService {
     dto: UpdateProgressEntryDto,
   ): Promise<ProgressEntryResponse> {
     return this.dataSource.transaction(async (manager: EntityManager) => {
-      await this.projectAccessLookup.assertActiveForUpdate(projectId, manager);
+      const project = await this.projectAccessLookup.assertActiveForUpdate(projectId, manager);
+      if (dto.recordedAt !== undefined) {
+        validateRecordedAt(new Date(dto.recordedAt), project.startDate);
+      }
 
       const existing = await manager.findOne(ProgressEntry, {
         where: { id: progressId, project: { id: projectId }, isActive: true },

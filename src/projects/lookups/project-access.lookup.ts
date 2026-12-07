@@ -19,11 +19,12 @@ export class ProjectAccessLookup {
     });
   }
 
-  async assertActiveForUpdate(projectId: string, manager: EntityManager): Promise<void> {
+  async assertActiveForUpdate(projectId: string, manager: EntityManager): Promise<Project> {
     const project = await manager.findOne(Project, {
       where: { id: projectId, isActive: true },
       lock: { mode: 'pessimistic_write' },
     });
     if (!project) throw new NotFoundException(MESSAGES.COMMON.NOT_FOUND);
+    return project;
   }
 }

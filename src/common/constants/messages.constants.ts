@@ -26,6 +26,8 @@ export const MESSAGES = {
     TOO_MANY_BUDGET_ITEMS: (max: number) => `El presupuesto tiene más de ${max} rubros`,
     MISSING_COLUMNS: (columns: string[]) => `Faltan columnas en la fila 1: ${columns.join(', ')}`,
     BUDGET_ITEM_NOT_FOUND: 'El rubro no existe o no pertenece al proyecto',
+    RECORDED_AT_IN_FUTURE: 'La fecha del avance no puede estar en el futuro',
+    RECORDED_AT_BEFORE_PROJECT_START: 'La fecha del avance no puede ser anterior al inicio de la obra',
     INVALID_LOCATION_COORDINATES: 'Las coordenadas de ubicación no son válidas',
   },
 } as const;

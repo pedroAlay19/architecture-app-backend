@@ -116,7 +116,7 @@ describe('Progress routes', () => {
     progressRepository.find.mockResolvedValue([entry]);
     progressRepository.findAndCount.mockResolvedValue([[entry], 1]);
     mockManager.findOne.mockImplementation(async (entity: unknown) => {
-      if (entity === Project) return { id: projectId, isActive: true };
+      if (entity === Project) return { id: projectId, isActive: true, startDate: '2026-01-01' };
       if (entity === ProgressEntry) return entry;
       return null;
     });
@@ -220,7 +220,7 @@ describe('Progress routes', () => {
 
   it('updates and deactivates a progress entry', async () => {
     mockManager.findOne.mockImplementation(async (entity: unknown) => {
-      if (entity === Project) return { id: projectId, isActive: true };
+      if (entity === Project) return { id: projectId, isActive: true, startDate: '2026-01-01' };
       if (entity === ProgressEntry) return { ...entry, quantity: 4 };
       return null;
     });

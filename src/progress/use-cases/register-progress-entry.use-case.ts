@@ -11,6 +11,7 @@ import { CreateProgressEntryDto } from '../dto/create-progress-entry.dto';
 import type { User } from '../../auth/entities/user.entity';
 import type { ProgressEntryResponse } from '../interfaces/progress-entry-response.interface';
 import { validateLocationCoordinates } from '../utils/validate-location-coordinates';
+import { validateRecordedAt } from '../utils/validate-recorded-at';
 
 @Injectable()
 export class RegisterProgressEntryUseCase {
@@ -28,7 +29,9 @@ export class RegisterProgressEntryUseCase {
     validateLocationCoordinates(dto.latitude, dto.longitude);
 
     return this.dataSource.transaction(async (manager: EntityManager) => {
-      await this.projectAccessLookup.assertActiveForUpdate(projectId, manager);
+      const project = await this.projectAccessLookup.assertActiveForUpdate(projectId, manager);
+      const recordedAt = new Date(dto.recordedAt);
+      validateRecordedAt(recordedAt, project.startDate);
 
       const budgetItem = await this.budgetLookup.findItemForProject(
         projectId,
@@ -44,7 +47,7 @@ export class RegisterProgressEntryUseCase {
         budgetItem: { id: budgetItem.id },
         recordedBy: { id: recordedBy.id },
         quantity: dto.quantity,
-        recordedAt: new Date(dto.recordedAt),
+        recordedAt,
         notes: dto.notes?.trim() || null,
         latitude: dto.latitude ?? null,
         longitude: dto.longitude ?? null,
