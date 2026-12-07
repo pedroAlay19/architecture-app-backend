@@ -5,11 +5,11 @@ import type { EntityManager } from 'typeorm';
 import { MESSAGES } from '../../common/constants/messages.constants';
 import { BudgetLookup } from '../../budget/lookups/budget.lookup';
 import { ProjectAccessLookup } from '../../projects/lookups/project-access.lookup';
-import { toProgressEntryResponse } from '../mappers/progress-entry.mapper';
 import { ProgressEntry } from '../entities/progress-entry.entity';
 import { CreateProgressEntryDto } from '../dto/create-progress-entry.dto';
 import type { User } from '../../auth/entities/user.entity';
 import type { ProgressEntryResponse } from '../interfaces/progress-entry-response.interface';
+import { ProgressEntryLookup } from '../lookups/progress-entry.lookup';
 import { validateLocationCoordinates } from '../utils/validate-location-coordinates';
 import { validateRecordedAt } from '../utils/validate-recorded-at';
 
@@ -19,6 +19,7 @@ export class RegisterProgressEntryUseCase {
     private readonly dataSource: DataSource,
     private readonly projectAccessLookup: ProjectAccessLookup,
     private readonly budgetLookup: BudgetLookup,
+    private readonly progressEntryLookup: ProgressEntryLookup,
   ) {}
 
   async execute(
@@ -27,10 +28,10 @@ export class RegisterProgressEntryUseCase {
     dto: CreateProgressEntryDto,
   ): Promise<ProgressEntryResponse> {
     validateLocationCoordinates(dto.latitude, dto.longitude);
+    const recordedAt = new Date(dto.recordedAt);
 
     return this.dataSource.transaction(async (manager: EntityManager) => {
       const project = await this.projectAccessLookup.assertActiveForUpdate(projectId, manager);
-      const recordedAt = new Date(dto.recordedAt);
       validateRecordedAt(recordedAt, project.startDate);
 
       const budgetItem = await this.budgetLookup.findItemForProject(
@@ -54,13 +55,7 @@ export class RegisterProgressEntryUseCase {
       });
       const saved: ProgressEntry = await manager.save(entry);
 
-      const created = await manager.findOne(ProgressEntry, {
-        where: { id: saved.id },
-        relations: { project: true, budgetItem: true, recordedBy: true },
-      });
-      if (!created) throw new NotFoundException(MESSAGES.COMMON.NOT_FOUND);
-
-      return toProgressEntryResponse(created);
+      return this.progressEntryLookup.getResponse(saved.id, manager);
     });
   }
 }

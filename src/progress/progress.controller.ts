@@ -11,15 +11,21 @@ import type { Project } from '../projects/entities/project.entity';
 import { CreateProgressEntryDto } from './dto/create-progress-entry.dto';
 import { FindProgressQueryDto } from './dto/find-progress-query.dto';
 import { UpdateProgressEntryDto } from './dto/update-progress-entry.dto';
-import { ProgressService } from './progress.service';
+import { GetProgressSummaryUseCase } from './use-cases/get-progress-summary.use-case';
+import { ListProgressEntriesUseCase } from './use-cases/list-progress-entries.use-case';
 import { RegisterProgressEntryUseCase } from './use-cases/register-progress-entry.use-case';
+import { UpdateProgressEntryUseCase } from './use-cases/update-progress-entry.use-case';
+import { VoidProgressEntryUseCase } from './use-cases/void-progress-entry.use-case';
 
 @Controller('projects/:projectId/progress')
 @ProjectAuth(ValidRoles.architect)
 export class ProgressController {
   constructor(
-    private readonly progressService: ProgressService,
+    private readonly listProgressEntries: ListProgressEntriesUseCase,
+    private readonly getProgressSummary: GetProgressSummaryUseCase,
     private readonly registerProgressEntry: RegisterProgressEntryUseCase,
+    private readonly updateProgressEntry: UpdateProgressEntryUseCase,
+    private readonly voidProgressEntry: VoidProgressEntryUseCase,
   ) {}
 
   @Post()
@@ -38,13 +44,13 @@ export class ProgressController {
     @CurrentProject() project: Project,
     @Query() query: FindProgressQueryDto,
   ) {
-    return this.progressService.findAll(project.id, query);
+    return this.listProgressEntries.execute(project.id, query);
   }
 
   @Get('summary')
   @ResponseMessage(MESSAGES.COMMON.FOUND)
   summary(@CurrentProject() project: Project) {
-    return this.progressService.summary(project.id);
+    return this.getProgressSummary.execute(project.id);
   }
 
   @Patch(':progressId')
@@ -54,7 +60,7 @@ export class ProgressController {
     @Param('progressId', ParseUUIDPipe) progressId: string,
     @Body() dto: UpdateProgressEntryDto,
   ) {
-    return this.progressService.update(project.id, progressId, dto);
+    return this.updateProgressEntry.execute(project.id, progressId, dto);
   }
 
   @Delete(':progressId')
@@ -63,6 +69,6 @@ export class ProgressController {
     @CurrentProject() project: Project,
     @Param('progressId', ParseUUIDPipe) progressId: string,
   ) {
-    return this.progressService.deactivate(project.id, progressId);
+    return this.voidProgressEntry.execute(project.id, progressId);
   }
 }
