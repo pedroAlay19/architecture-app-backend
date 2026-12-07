@@ -18,7 +18,7 @@ import { UpdateProgressEntryUseCase } from './use-cases/update-progress-entry.us
 import { VoidProgressEntryUseCase } from './use-cases/void-progress-entry.use-case';
 
 @Controller('projects/:projectId/progress')
-@ProjectAuth(ValidRoles.architect)
+@ProjectAuth(ValidRoles.architect, ValidRoles.resident)
 export class ProgressController {
   constructor(
     private readonly listProgressEntries: ListProgressEntriesUseCase,
