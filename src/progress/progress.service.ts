@@ -1,6 +1,6 @@
 import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Between, DataSource, Repository } from 'typeorm';
+import { Between, DataSource, LessThanOrEqual, MoreThanOrEqual, Repository } from 'typeorm';
 import type { EntityManager, FindOptionsWhere, QueryDeepPartialEntity } from 'typeorm';
 
 import { BudgetLookup } from '../budget/lookups/budget.lookup';
@@ -44,9 +44,9 @@ export class ProgressService {
       }
       where.recordedAt = Between(from, to);
     } else if (query.from) {
-      where.recordedAt = Between(new Date(query.from), new Date());
+      where.recordedAt = MoreThanOrEqual(new Date(query.from));
     } else if (query.to) {
-      where.recordedAt = Between(new Date('1970-01-01T00:00:00.000Z'), new Date(query.to));
+      where.recordedAt = LessThanOrEqual(new Date(query.to));
     }
 
     const relations = { project: true, budgetItem: true, recordedBy: true };
