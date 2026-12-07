@@ -7,6 +7,7 @@ import { CreateUserDto, LoginUserDto } from './dto';
 import { JwtPayload } from './interfaces/jwt-payload.interface';
 import { JwtService } from '@nestjs/jwt';
 import { MESSAGES } from '../common/constants/messages.constants';
+import { ValidRoles } from './interfaces/valid-roles';
 
 @Injectable()
 export class AuthService {
@@ -20,10 +21,11 @@ export class AuthService {
 
   async create(createUserDto: CreateUserDto) {
     try {
-      const {password, ...userData} = createUserDto
+      const {password, role = ValidRoles.architect, ...userData} = createUserDto
 
       const user = this.userRepository.create({
         ...userData,
+        roles: [role],
         password: bcrypt.hashSync(password, 10)
       });
       await this.userRepository.save(user);

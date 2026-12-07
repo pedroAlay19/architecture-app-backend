@@ -1,3 +1,4 @@
 export enum ValidRoles {
-    architect = 'architect'
+    architect = 'architect',
+    resident = 'resident',
 }
