@@ -21,6 +21,7 @@ export const MESSAGES = {
     INVALID_XLSX: 'El archivo no es un .xlsx válido',
     BUDGET_EMPTY: 'La hoja no tiene filas del presupuesto',
     BUDGET_ALREADY_EXISTS: 'El proyecto ya tiene un presupuesto asignado',
+    BUDGET_HAS_PROGRESS: 'El presupuesto tiene avances registrados y no se puede eliminar',
     SHEET_NOT_FOUND: (sheet: string) => `No se encontró la hoja "${sheet}"`,
     TOO_MANY_BUDGET_ITEMS: (max: number) => `El presupuesto tiene más de ${max} rubros`,
     MISSING_COLUMNS: (columns: string[]) => `Faltan columnas en la fila 1: ${columns.join(', ')}`,

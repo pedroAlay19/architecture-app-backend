@@ -10,6 +10,7 @@ import { UseProjectActivity1796515200000 } from './projects/migrations/179651520
 import { AddProjectSyncClock1796587200000 } from './projects/migrations/1796587200000-add-project-sync-clock';
 import { DropProjectSyncClock1796673600000 } from './projects/migrations/1796673600000-drop-project-sync-clock';
 import { CreateProgressEntries1796700000000 } from './progress/migrations/1796700000000-create-progress-entries';
+import { RestrictProgressBudgetItemDelete1796786400000 } from './progress/migrations/1796786400000-restrict-progress-budget-item-delete';
 
 @Module({
   imports: [
@@ -27,6 +28,7 @@ import { CreateProgressEntries1796700000000 } from './progress/migrations/179670
         AddProjectSyncClock1796587200000,
         DropProjectSyncClock1796673600000,
         CreateProgressEntries1796700000000,
+        RestrictProgressBudgetItemDelete1796786400000,
       ],
       migrationsRun: true,
       synchronize: true, // No en produccion!

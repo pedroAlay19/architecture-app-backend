@@ -8,6 +8,8 @@ import { MESSAGES } from '../common/constants/messages.constants';
 import { ProjectAccessLookup } from '../projects/lookups/project-access.lookup';
 import { toCategoryEntities } from './utils/budget.utils';
 
+const FOREIGN_KEY_VIOLATION = '23503';
+
 @Injectable()
 export class BudgetService {
 
@@ -52,8 +54,16 @@ export class BudgetService {
       select: {id: true}
     });
 
-    if (categories.length) {
+    if (!categories.length) return;
+
+    try {
       await this.budgetCategoryRepository.delete(categories.map((c) => c.id));
+    } catch (error) {
+      // progress_entries.budgetItemId usa ON DELETE RESTRICT: un rubro con avances no se borra.
+      if ((error as { code?: string }).code === FOREIGN_KEY_VIOLATION) {
+        throw new ConflictException(MESSAGES.RULES.BUDGET_HAS_PROGRESS);
+      }
+      throw error;
     }
   }
 

@@ -20,7 +20,7 @@ export class ProgressEntry {
   @ManyToOne(() => Project, { onDelete: 'CASCADE' })
   project: Project;
 
-  @ManyToOne(() => BudgetItem, { onDelete: 'CASCADE' })
+  @ManyToOne(() => BudgetItem, { onDelete: 'RESTRICT' })
   budgetItem: BudgetItem;
 
   @ManyToOne(() => User, { onDelete: 'RESTRICT' })
