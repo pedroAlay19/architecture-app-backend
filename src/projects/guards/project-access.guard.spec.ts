@@ -1,5 +1,6 @@
 import { NotFoundException, UnauthorizedException } from '@nestjs/common';
 import type { ExecutionContext } from '@nestjs/common';
+import { Reflector } from '@nestjs/core';
 import type { Repository } from 'typeorm';
 
 import type { Project } from '../entities/project.entity';
@@ -15,10 +16,14 @@ function setup({ authenticated = true } = {}) {
     user: authenticated ? { id: userId } : undefined,
     project: undefined,
   };
-  const context = { switchToHttp: () => ({ getRequest: () => request }) } as unknown as ExecutionContext;
+  const context = {
+    switchToHttp: () => ({ getRequest: () => request }),
+    getHandler: () => setup,
+    getClass: () => ProjectAccessGuard,
+  } as unknown as ExecutionContext;
   const repository = { findOne: jest.fn() };
   const lookup = new ProjectAccessLookup(repository as unknown as Repository<Project>);
-  return { request, context, repository, guard: new ProjectAccessGuard(lookup) };
+  return { request, context, repository, guard: new ProjectAccessGuard(lookup, new Reflector()) };
 }
 
 describe('ProjectAccessGuard', () => {

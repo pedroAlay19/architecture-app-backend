@@ -57,6 +57,13 @@ export class ProjectsController {
     return this.projectSyncService.syncList(contractor.id, query.since);
   }
 
+  @Get('assigned')
+  @Auth(ValidRoles.resident)
+  @ResponseMessage(MESSAGES.COMMON.FOUND)
+  findAssigned(@GetUser() resident: User) {
+    return this.projectsService.findAssigned(resident);
+  }
+
   @Get(':projectId')
   @ProjectAuth(ValidRoles.architect)
   @ResponseMessage(MESSAGES.COMMON.FOUND)

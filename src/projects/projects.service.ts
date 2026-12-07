@@ -13,6 +13,12 @@ import { buildProjectFilters } from './utils/build-project-filters';
 import type { PaginatedResult } from '../common/interfaces/paginated-result.interface';
 import type { FindProjectsQueryDto } from './dto/find-projects-query.dto';
 import { toProjectResidentResponse } from './mappers/project-resident.mapper';
+import type { AssignedProject } from './interfaces/assigned-project.interface';
+
+const ASSIGNED_PROJECT_FIELDS = {
+  id: true, name: true, location: true, client: true, startDate: true, durationDays: true,
+  estimatedEndDate: true, status: true, isActive: true, createdAt: true, updatedAt: true,
+} as const;
 
 @Injectable()
 export class ProjectsService {
@@ -83,6 +89,14 @@ export class ProjectsService {
       where, order, skip, take: limit,
     });
     return { data, metadata: buildPagination(total, page, limit) };
+  }
+
+  findAssigned(resident: User): Promise<AssignedProject[]> {
+    return this.projectRepository.find({
+      select: ASSIGNED_PROJECT_FIELDS,
+      where: { resident: { id: resident.id }, isActive: true },
+      order: PROJECT_LIST_ORDER,
+    });
   }
 
   async update(project: Project, updateProjectDto: UpdateProjectDto) {
