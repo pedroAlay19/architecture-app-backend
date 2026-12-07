@@ -53,6 +53,9 @@ export class Project {
     )
     contractor: User;
 
+    @ManyToOne(() => User, { nullable: true, onDelete: 'SET NULL' })
+    resident: User | null;
+
     @OneToMany(() => BudgetCategory, (category) => category.project, {
         cascade: ['insert']
     })

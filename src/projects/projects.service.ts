@@ -12,6 +12,7 @@ import { PROJECT_LIST_ORDER } from './constants/project-list.constants';
 import { buildProjectFilters } from './utils/build-project-filters';
 import type { PaginatedResult } from '../common/interfaces/paginated-result.interface';
 import type { FindProjectsQueryDto } from './dto/find-projects-query.dto';
+import { toProjectResidentResponse } from './mappers/project-resident.mapper';
 
 @Injectable()
 export class ProjectsService {
@@ -116,10 +117,18 @@ export class ProjectsService {
   }
 
   async findOne(project: Project) {
-    const budget = await this.budgetLookup.getTree(project.id);
+    const [budget, withResident] = await Promise.all([
+      this.budgetLookup.getTree(project.id),
+      this.projectRepository.findOne({
+        where: { id: project.id },
+        relations: { resident: true },
+      }),
+    ]);
+    const resident = withResident?.resident;
 
     return {
       ...project,
+      resident: resident ? toProjectResidentResponse(resident) : null,
       budget: { ...budget, hasBudget: budget.categories.length > 0 },
     };
   }

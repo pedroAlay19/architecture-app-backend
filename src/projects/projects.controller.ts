@@ -1,4 +1,4 @@
-import { Controller, Get, Post, Body, Query, Patch, Delete, Param, ParseUUIDPipe } from '@nestjs/common';
+import { Controller, Get, Post, Put, Body, Query, Patch, Delete, Param, ParseUUIDPipe } from '@nestjs/common';
 import { ProjectsService } from './projects.service';
 import { CreateProjectDto } from './dto/create-project.dto';
 import { UpdateProjectDto } from './dto/update-project.dto';
@@ -14,12 +14,17 @@ import { ProjectAuth } from './decorators/project-auth.decorator';
 import { CurrentProject } from './decorators/current-project.decorator';
 import { SyncProjectsQueryDto } from './dto/sync-projects-query.dto';
 import { ProjectSyncService } from './services/project-sync.service';
+import { AssignResidentDto } from './dto/assign-resident.dto';
+import { AssignProjectResidentUseCase } from './use-cases/assign-project-resident.use-case';
+import { RemoveProjectResidentUseCase } from './use-cases/remove-project-resident.use-case';
 
 @Controller('projects')
 export class ProjectsController {
   constructor(
     private readonly projectsService: ProjectsService,
     private readonly projectSyncService: ProjectSyncService,
+    private readonly assignProjectResident: AssignProjectResidentUseCase,
+    private readonly removeProjectResident: RemoveProjectResidentUseCase,
   ) {}
 
   @Post()
@@ -67,6 +72,23 @@ export class ProjectsController {
     @Body() updateProjectDto: UpdateProjectDto,
   ) {
     return this.projectsService.update(project, updateProjectDto);
+  }
+
+  @Put(':projectId/resident')
+  @ProjectAuth(ValidRoles.architect)
+  @ResponseMessage(MESSAGES.COMMON.UPDATED)
+  assignResident(
+    @CurrentProject() project: Project,
+    @Body() dto: AssignResidentDto,
+  ) {
+    return this.assignProjectResident.execute(project.id, dto);
+  }
+
+  @Delete(':projectId/resident')
+  @ProjectAuth(ValidRoles.architect)
+  @ResponseMessage(MESSAGES.COMMON.DELETED)
+  removeResident(@CurrentProject() project: Project) {
+    return this.removeProjectResident.execute(project.id);
   }
 
   // Sin ProjectAccessGuard: ese guard no ve los proyectos ya borrados, y repetir
