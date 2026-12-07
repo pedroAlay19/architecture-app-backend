@@ -10,7 +10,6 @@ import { CreateProgressEntryDto } from '../dto/create-progress-entry.dto';
 import type { User } from '../../auth/entities/user.entity';
 import type { ProgressEntryResponse } from '../interfaces/progress-entry-response.interface';
 import { ProgressEntryLookup } from '../lookups/progress-entry.lookup';
-import { validateLocationCoordinates } from '../utils/validate-location-coordinates';
 import { validateRecordedAt } from '../utils/validate-recorded-at';
 
 @Injectable()
@@ -27,7 +26,6 @@ export class RegisterProgressEntryUseCase {
     recordedBy: User,
     dto: CreateProgressEntryDto,
   ): Promise<ProgressEntryResponse> {
-    validateLocationCoordinates(dto.latitude, dto.longitude);
     const recordedAt = new Date(dto.recordedAt);
 
     return this.dataSource.transaction(async (manager: EntityManager) => {
@@ -50,8 +48,8 @@ export class RegisterProgressEntryUseCase {
         quantity: dto.quantity,
         recordedAt,
         notes: dto.notes?.trim() || null,
-        latitude: dto.latitude ?? null,
-        longitude: dto.longitude ?? null,
+        latitude: dto.latitude,
+        longitude: dto.longitude,
       });
       const saved: ProgressEntry = await manager.save(entry);
 

@@ -16,15 +16,13 @@ export class CreateProgressEntryDto {
   @MinLength(1)
   notes?: string;
 
-  @IsOptional()
   @IsNumber({ maxDecimalPlaces: 7 })
   @Min(-90)
   @Max(90)
-  latitude?: number;
+  latitude: number;
 
-  @IsOptional()
   @IsNumber({ maxDecimalPlaces: 7 })
   @Min(-180)
   @Max(180)
-  longitude?: number;
+  longitude: number;
 }

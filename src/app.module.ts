@@ -10,6 +10,7 @@ import { UseProjectActivity1796515200000 } from './projects/migrations/179651520
 import { AddProjectSyncClock1796587200000 } from './projects/migrations/1796587200000-add-project-sync-clock';
 import { DropProjectSyncClock1796673600000 } from './projects/migrations/1796673600000-drop-project-sync-clock';
 import { CreateProgressEntries1796700000000 } from './progress/migrations/1796700000000-create-progress-entries';
+import { RequireProgressLocation1796800000000 } from './progress/migrations/1796800000000-require-progress-location';
 import { AddProjectResident1796790000000 } from './projects/migrations/1796790000000-add-project-resident';
 import { RestrictProgressBudgetItemDelete1796786400000 } from './progress/migrations/1796786400000-restrict-progress-budget-item-delete';
 
@@ -31,6 +32,7 @@ import { RestrictProgressBudgetItemDelete1796786400000 } from './progress/migrat
         CreateProgressEntries1796700000000,
         RestrictProgressBudgetItemDelete1796786400000,
         AddProjectResident1796790000000,
+        RequireProgressLocation1796800000000,
       ],
       migrationsRun: true,
       synchronize: true, // No en produccion!

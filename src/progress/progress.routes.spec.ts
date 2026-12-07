@@ -172,7 +172,7 @@ describe('Progress routes', () => {
     budgetItemRepository.findOne.mockResolvedValue(null);
     await request(server).post(projectUrl)
       .set('Authorization', 'Bearer ' + ownerToken)
-      .send({ budgetItemId, quantity: 2, recordedAt: '2026-12-07T10:00:00.000Z' })
+      .send({ budgetItemId, quantity: 2, recordedAt: '2026-12-07T10:00:00.000Z', latitude: -12, longitude: -77 })
       .expect(404);
   });
 

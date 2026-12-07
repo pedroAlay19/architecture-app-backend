@@ -35,11 +35,11 @@ export class ProgressEntry {
   @Column({ type: 'text', nullable: true })
   notes: string | null;
 
-  @Column({ type: 'decimal', precision: 10, scale: 7, nullable: true, transformer: decimalTransformer })
-  latitude: number | null;
+  @Column({ type: 'decimal', precision: 10, scale: 7, transformer: decimalTransformer })
+  latitude: number;
 
-  @Column({ type: 'decimal', precision: 10, scale: 7, nullable: true, transformer: decimalTransformer })
-  longitude: number | null;
+  @Column({ type: 'decimal', precision: 10, scale: 7, transformer: decimalTransformer })
+  longitude: number;
 
   @Column({ type: 'boolean', default: true })
   isActive: boolean;

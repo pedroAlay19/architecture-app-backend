@@ -13,7 +13,7 @@ export interface ProgressEntryResponse {
   quantity: number;
   recordedAt: string;
   notes: string | null;
-  latitude: number | null;
-  longitude: number | null;
+  latitude: number;
+  longitude: number;
   isActive: boolean;
 }
