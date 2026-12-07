@@ -150,11 +150,17 @@ export class ProgressService {
   async deactivate(projectId: string, progressId: string): Promise<void> {
     return this.dataSource.transaction(async (manager: EntityManager) => {
       await this.projectAccessLookup.assertActiveForUpdate(projectId, manager);
-      await manager.update(
+      const projectEntry = { id: progressId, project: { id: projectId } };
+      const result = await manager.update(
         ProgressEntry,
-        { id: progressId, project: { id: projectId }, isActive: true },
+        { ...projectEntry, isActive: true },
         { isActive: false },
       );
+      if (result.affected) return;
+      // Repetir la anulación responde bien; un avance que no existe en la obra es 404.
+      if (!await manager.exists(ProgressEntry, { where: projectEntry })) {
+        throw new NotFoundException(MESSAGES.COMMON.NOT_FOUND);
+      }
     });
   }
 }
