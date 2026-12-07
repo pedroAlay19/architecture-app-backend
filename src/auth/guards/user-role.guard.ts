@@ -16,7 +16,11 @@ export class UserRoleGuard implements CanActivate {
     context: ExecutionContext,
   ): boolean | Promise<boolean> | Observable<boolean> {
 
-    const validRoles: string[] = this.reflector.get(META_ROLES, context.getHandler());
+    // @ProjectAuth también se aplica a nivel de controlador.
+    const validRoles = this.reflector.getAllAndOverride<string[] | undefined>(
+      META_ROLES,
+      [context.getHandler(), context.getClass()],
+    );
     const req = context.switchToHttp().getRequest()
     const user = req.user as User;
 
