@@ -5,9 +5,11 @@ import { AuthModule } from './auth/auth.module';
 import { ProjectsModule } from './projects/projects.module';
 import { BudgetModule } from './budget/budget.module';
 import { CommonModule } from './common/common.module';
+import { ProgressModule } from './progress/progress.module';
 import { UseProjectActivity1796515200000 } from './projects/migrations/1796515200000-use-project-activity';
 import { AddProjectSyncClock1796587200000 } from './projects/migrations/1796587200000-add-project-sync-clock';
 import { DropProjectSyncClock1796673600000 } from './projects/migrations/1796673600000-drop-project-sync-clock';
+import { CreateProgressEntries1796700000000 } from './progress/migrations/1796700000000-create-progress-entries';
 
 @Module({
   imports: [
@@ -24,6 +26,7 @@ import { DropProjectSyncClock1796673600000 } from './projects/migrations/1796673
         UseProjectActivity1796515200000,
         AddProjectSyncClock1796587200000,
         DropProjectSyncClock1796673600000,
+        CreateProgressEntries1796700000000,
       ],
       migrationsRun: true,
       synchronize: true, // No en produccion!
@@ -31,6 +34,7 @@ import { DropProjectSyncClock1796673600000 } from './projects/migrations/1796673
     AuthModule,
     ProjectsModule,
     BudgetModule,
+    ProgressModule,
     CommonModule,
   ],
   controllers: [],
