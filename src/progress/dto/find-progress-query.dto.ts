@@ -8,6 +8,14 @@ export class FindProgressQueryDto extends OptionalPaginationQueryDto {
   budgetItemId?: string;
 
   @IsOptional()
+  @IsUUID('4')
+  categoryId?: string;
+
+  @IsOptional()
+  @IsUUID('4')
+  recordedById?: string;
+
+  @IsOptional()
   @IsDateString()
   from?: string;
 

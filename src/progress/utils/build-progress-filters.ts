@@ -11,11 +11,21 @@ export function buildProgressFilters(
   query: FindProgressQueryDto,
 ): FindOptionsWhere<ProgressEntry> {
   const where: FindOptionsWhere<ProgressEntry> = { project: { id: projectId }, isActive: true };
-  if (query.budgetItemId) where.budgetItem = { id: query.budgetItemId };
+  const budgetItem = budgetItemFilter(query);
+  if (budgetItem) where.budgetItem = budgetItem;
+  if (query.recordedById) where.recordedBy = { id: query.recordedById };
 
   const recordedAt = recordedAtRange(query.from, query.to);
   if (recordedAt) where.recordedAt = recordedAt;
   return where;
+}
+
+function budgetItemFilter({ budgetItemId, categoryId }: FindProgressQueryDto) {
+  if (!budgetItemId && !categoryId) return undefined;
+  return {
+    ...(budgetItemId && { id: budgetItemId }),
+    ...(categoryId && { category: { id: categoryId } }),
+  };
 }
 
 function recordedAtRange(from?: string, to?: string) {
