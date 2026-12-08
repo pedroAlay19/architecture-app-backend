@@ -206,13 +206,20 @@ describe('Progress routes', () => {
 
     expect(response.body).toMatchObject({
       data: {
-        items: [{
-          budgetItemId,
-          unit: 'M3',
-          plannedQuantity: 10,
-          executedQuantity: 2,
-          remainingQuantity: 8,
+        project: { id: projectId },
+        progressPercent: 20,
+        categories: [{
+          id: 'category-id',
+          name: 'Obra civil',
           progressPercent: 20,
+          items: [{
+            budgetItemId,
+            unit: 'M3',
+            plannedQuantity: 10,
+            executedQuantity: 2,
+            remainingQuantity: 8,
+            progressPercent: 20,
+          }],
         }],
       },
     });

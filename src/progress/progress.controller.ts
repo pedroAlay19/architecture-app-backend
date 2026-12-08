@@ -50,7 +50,7 @@ export class ProgressController {
   @Get('summary')
   @ResponseMessage(MESSAGES.COMMON.FOUND)
   summary(@CurrentProject() project: Project) {
-    return this.getProgressSummary.execute(project.id);
+    return this.getProgressSummary.execute(project);
   }
 
   @Patch(':progressId')
