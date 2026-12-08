@@ -1,6 +1,7 @@
 import { Body, Controller, Delete, Get, Param, ParseUUIDPipe, Patch, Post, Query } from '@nestjs/common';
 
 import { GetUser } from '../auth/decorators/get-user.decorator';
+import { RoleProtected } from '../auth/decorators/role-protected.decorator';
 import { ValidRoles } from '../auth/interfaces/valid-roles';
 import type { User } from '../auth/entities/user.entity';
 import { MESSAGES } from '../common/constants/messages.constants';
@@ -11,6 +12,7 @@ import type { Project } from '../projects/entities/project.entity';
 import { CreateProgressEntryDto } from './dto/create-progress-entry.dto';
 import { FindProgressQueryDto } from './dto/find-progress-query.dto';
 import { UpdateProgressEntryDto } from './dto/update-progress-entry.dto';
+import { GetFinancialSummaryUseCase } from './use-cases/get-financial-summary.use-case';
 import { GetProgressSummaryUseCase } from './use-cases/get-progress-summary.use-case';
 import { ListProgressEntriesUseCase } from './use-cases/list-progress-entries.use-case';
 import { RegisterProgressEntryUseCase } from './use-cases/register-progress-entry.use-case';
@@ -23,6 +25,7 @@ export class ProgressController {
   constructor(
     private readonly listProgressEntries: ListProgressEntriesUseCase,
     private readonly getProgressSummary: GetProgressSummaryUseCase,
+    private readonly getFinancialSummary: GetFinancialSummaryUseCase,
     private readonly registerProgressEntry: RegisterProgressEntryUseCase,
     private readonly updateProgressEntry: UpdateProgressEntryUseCase,
     private readonly voidProgressEntry: VoidProgressEntryUseCase,
@@ -51,6 +54,14 @@ export class ProgressController {
   @ResponseMessage(MESSAGES.COMMON.FOUND)
   summary(@CurrentProject() project: Project) {
     return this.getProgressSummary.execute(project);
+  }
+
+  // Solo el arquitecto: el residente no recibe precios.
+  @Get('financial-summary')
+  @RoleProtected(ValidRoles.architect)
+  @ResponseMessage(MESSAGES.COMMON.FOUND)
+  financialSummary(@CurrentProject() project: Project) {
+    return this.getFinancialSummary.execute(project.id);
   }
 
   @Patch(':progressId')

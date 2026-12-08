@@ -7,6 +7,7 @@ import { ProjectAccessModule } from '../projects/project-access.module';
 import { ProgressEntry } from './entities/progress-entry.entity';
 import { ProgressEntryLookup } from './lookups/progress-entry.lookup';
 import { ProgressController } from './progress.controller';
+import { GetFinancialSummaryUseCase } from './use-cases/get-financial-summary.use-case';
 import { GetProgressSummaryUseCase } from './use-cases/get-progress-summary.use-case';
 import { ListProgressEntriesUseCase } from './use-cases/list-progress-entries.use-case';
 import { RegisterProgressEntryUseCase } from './use-cases/register-progress-entry.use-case';
@@ -25,6 +26,7 @@ import { VoidProgressEntryUseCase } from './use-cases/void-progress-entry.use-ca
     ProgressEntryLookup,
     ListProgressEntriesUseCase,
     GetProgressSummaryUseCase,
+    GetFinancialSummaryUseCase,
     RegisterProgressEntryUseCase,
     UpdateProgressEntryUseCase,
     VoidProgressEntryUseCase,
