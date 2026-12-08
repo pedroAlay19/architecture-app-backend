@@ -1,4 +1,4 @@
-import { BeforeInsert, BeforeUpdate, Column, Entity, OneToMany, PrimaryGeneratedColumn } from "typeorm";
+import { BeforeInsert, BeforeUpdate, Column, Entity, ManyToOne, OneToMany, PrimaryGeneratedColumn } from "typeorm";
 import { Project } from "../../projects/entities/project.entity";
 
 @Entity('users')
@@ -34,6 +34,10 @@ export class User {
         {onDelete: 'CASCADE'}
     )
     projects: Project[];
+
+    // Arquitecto que dio de alta al residente; null en cuentas creadas por registro.
+    @ManyToOne(() => User, { nullable: true, onDelete: 'SET NULL' })
+    createdBy: User | null;
 
     @BeforeInsert()
     checkFieldsBeforeInsert() {

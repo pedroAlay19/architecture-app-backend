@@ -6,6 +6,8 @@ import { ProjectsModule } from './projects/projects.module';
 import { BudgetModule } from './budget/budget.module';
 import { CommonModule } from './common/common.module';
 import { ProgressModule } from './progress/progress.module';
+import { ResidentsModule } from './residents/residents.module';
+import { AddUserCreatedBy1796900000000 } from './residents/migrations/1796900000000-add-user-created-by';
 import { UseProjectActivity1796515200000 } from './projects/migrations/1796515200000-use-project-activity';
 import { AddProjectSyncClock1796587200000 } from './projects/migrations/1796587200000-add-project-sync-clock';
 import { DropProjectSyncClock1796673600000 } from './projects/migrations/1796673600000-drop-project-sync-clock';
@@ -33,6 +35,7 @@ import { RestrictProgressBudgetItemDelete1796786400000 } from './progress/migrat
         RestrictProgressBudgetItemDelete1796786400000,
         AddProjectResident1796790000000,
         RequireProgressLocation1796800000000,
+        AddUserCreatedBy1796900000000,
       ],
       migrationsRun: true,
       synchronize: true, // No en produccion!
@@ -41,6 +44,7 @@ import { RestrictProgressBudgetItemDelete1796786400000 } from './progress/migrat
     ProjectsModule,
     BudgetModule,
     ProgressModule,
+    ResidentsModule,
     CommonModule,
   ],
   controllers: [],
