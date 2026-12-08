@@ -6,8 +6,7 @@ import type {
   ProgressSummaryCategory,
   ProgressSummaryItem,
 } from '../interfaces/progress-summary.interface';
-
-const FULL_PROGRESS_PERCENT = 100;
+import { averageCappedPercent, itemProgressPercent } from './progress-percent';
 
 export interface ExecutedQuantity {
   budgetItemId: string;
@@ -56,18 +55,10 @@ function toItemSummary(item: BudgetTreeItem, executed: number): ProgressSummaryI
     plannedQuantity: item.quantity,
     executedQuantity,
     remainingQuantity: round2(item.quantity - executedQuantity),
-    progressPercent: item.quantity > 0 ? round2((executedQuantity / item.quantity) * 100) : 0,
+    progressPercent: itemProgressPercent(item.quantity, executedQuantity),
   };
 }
 
-// Promedio simple por rubro: el residente no ve precios para ponderar.
-// Un rubro excedido cuenta como 100 % para no inflar el avance del grupo.
 function averageProgress(items: ProgressSummaryItem[]): number {
-  if (items.length === 0) return 0;
-
-  const sum = items.reduce(
-    (total, item) => total + Math.min(item.progressPercent, FULL_PROGRESS_PERCENT),
-    0,
-  );
-  return round2(sum / items.length);
+  return averageCappedPercent(items.map((item) => item.progressPercent));
 }

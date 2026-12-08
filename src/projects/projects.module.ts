@@ -9,10 +9,14 @@ import { ProjectAccessModule } from './project-access.module';
 import { ProjectSyncService } from './services/project-sync.service';
 import { AssignProjectResidentUseCase } from './use-cases/assign-project-resident.use-case';
 import { RemoveProjectResidentUseCase } from './use-cases/remove-project-resident.use-case';
+import { GetProjectOverviewsUseCase } from './use-cases/get-project-overviews.use-case';
+import { ProjectOverviewLookup } from './lookups/project-overview.lookup';
+import { BudgetItem } from '../budget/entities/budget-item.entity';
+import { ProgressEntry } from '../progress/entities/progress-entry.entity';
 
 @Module({
   imports: [
-    TypeOrmModule.forFeature([Project]),
+    TypeOrmModule.forFeature([Project, BudgetItem, ProgressEntry]),
     AuthModule,
     ProjectAccessModule,
     BudgetModule
@@ -23,6 +27,8 @@ import { RemoveProjectResidentUseCase } from './use-cases/remove-project-residen
     ProjectSyncService,
     AssignProjectResidentUseCase,
     RemoveProjectResidentUseCase,
+    ProjectOverviewLookup,
+    GetProjectOverviewsUseCase,
   ],
 })
 export class ProjectsModule {}
