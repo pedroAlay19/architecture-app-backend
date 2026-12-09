@@ -8,7 +8,9 @@ import { MESSAGES } from '../common/constants/messages.constants';
 import { isPgError, PG_ERROR } from '../common/utils/postgres-error.util';
 import { CreateUserDto, LoginUserDto } from './dto';
 import { User } from './entities/user.entity';
+import type { AuthResponse } from './interfaces/auth-response.interface';
 import type { JwtPayload } from './interfaces/jwt-payload.interface';
+import { toAuthUserResponse } from './mappers/auth-user.mapper';
 import type { NewAccount } from './interfaces/new-account.interface';
 import { ValidRoles } from './interfaces/valid-roles';
 
@@ -22,14 +24,10 @@ export class AuthService {
     private readonly jwtService: JwtService,
   ) {}
 
-  async create(createUserDto: CreateUserDto) {
-    const { role = ValidRoles.architect, ...account } = createUserDto;
-    const user = await this.createAccount({ ...account, role });
-
-    return {
-      ...user,
-      token: this.getJwtToken({ id: user.id }),
-    };
+  // Misma respuesta que el login: el registro deja la sesión abierta.
+  async create({ email, fullName, password, role = ValidRoles.architect }: CreateUserDto): Promise<AuthResponse> {
+    const user = await this.createAccount({ email, fullName, password, role });
+    return this.toAuthResponse(user);
   }
 
   // Alta de una cuenta con contraseña cifrada; un correo repetido responde 400.
@@ -43,27 +41,22 @@ export class AuthService {
     return this.userRepository.save(user).catch(rejectDuplicateEmail);
   }
 
-  async login(loginUserDto: LoginUserDto) {
-    const { email, password } = loginUserDto;
-
+  // El correo se guarda en minúsculas, así que se compara igual.
+  async login({ email, password }: LoginUserDto): Promise<AuthResponse> {
     const user = await this.userRepository.findOne({
-      where: { email },
+      where: { email: email.toLowerCase().trim() },
       select: { id: true, email: true, password: true, fullName: true, roles: true },
     });
 
-    if (!user || !bcrypt.compareSync(password, user.password))
+    if (!user || !(await bcrypt.compare(password, user.password))) {
       throw new UnauthorizedException(MESSAGES.RULES.INVALID_CREDENTIALS);
-
-    const { password: _, ...safeUser } = user;
-
-    return {
-      user: safeUser,
-      token: this.getJwtToken({ id: user.id }),
-    };
+    }
+    return this.toAuthResponse(user);
   }
 
-  private getJwtToken(payload: JwtPayload) {
-    return this.jwtService.sign(payload);
+  private toAuthResponse(user: User): AuthResponse {
+    const payload: JwtPayload = { id: user.id };
+    return { user: toAuthUserResponse(user), token: this.jwtService.sign(payload) };
   }
 }
 
