@@ -9,7 +9,6 @@ import { ResidentDirectoryLookup } from './lookups/resident-directory.lookup';
 import { ResidentsController } from './residents.controller';
 import { ResidentsService } from './residents.service';
 import { CreateResidentUseCase } from './use-cases/create-resident.use-case';
-import { ListAvailableResidentsUseCase } from './use-cases/list-available-residents.use-case';
 import { ListResidentActivityUseCase } from './use-cases/list-resident-activity.use-case';
 import { ListResidentsUseCase } from './use-cases/list-residents.use-case';
 
@@ -20,7 +19,6 @@ import { ListResidentsUseCase } from './use-cases/list-residents.use-case';
     ResidentsService,
     ResidentDirectoryLookup,
     ListResidentsUseCase,
-    ListAvailableResidentsUseCase,
     CreateResidentUseCase,
     ListResidentActivityUseCase,
   ],

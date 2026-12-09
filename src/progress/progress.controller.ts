@@ -15,7 +15,6 @@ import { FindRecordableItemsQueryDto } from './dto/find-recordable-items-query.d
 import { UpdateProgressEntryDto } from './dto/update-progress-entry.dto';
 import { ProgressService } from './progress.service';
 import { GetFinancialSummaryUseCase } from './use-cases/get-financial-summary.use-case';
-import { GetProgressFilterOptionsUseCase } from './use-cases/get-progress-filter-options.use-case';
 import { GetProgressSummaryUseCase } from './use-cases/get-progress-summary.use-case';
 import { ListProgressEntriesUseCase } from './use-cases/list-progress-entries.use-case';
 import { RegisterProgressEntryUseCase } from './use-cases/register-progress-entry.use-case';
@@ -30,7 +29,6 @@ export class ProgressController {
     private readonly listProgressEntries: ListProgressEntriesUseCase,
     private readonly getProgressSummary: GetProgressSummaryUseCase,
     private readonly getFinancialSummary: GetFinancialSummaryUseCase,
-    private readonly getProgressFilterOptions: GetProgressFilterOptionsUseCase,
     private readonly registerProgressEntry: RegisterProgressEntryUseCase,
     private readonly updateProgressEntry: UpdateProgressEntryUseCase,
     private readonly voidProgressEntry: VoidProgressEntryUseCase,
@@ -64,7 +62,7 @@ export class ProgressController {
   @Get('filter-options')
   @ResponseMessage(MESSAGES.COMMON.FOUND)
   filterOptions(@CurrentProject() project: Project, @GetUser() user: User) {
-    return this.getProgressFilterOptions.execute(project.id, user);
+    return this.progressService.findFilterOptions(project.id, user);
   }
 
   @Get('summary')

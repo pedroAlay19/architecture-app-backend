@@ -2,15 +2,23 @@ import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 
+import type { User } from '../auth/entities/user.entity';
+import { ValidRoles } from '../auth/interfaces/valid-roles';
 import { round2 } from '../budget/utils/money';
 import { BudgetLookup } from '../budget/lookups/budget.lookup';
 import { MESSAGES } from '../common/constants/messages.constants';
 import type { FindRecordableItemsQueryDto } from './dto/find-recordable-items-query.dto';
 import { ProgressEntry } from './entities/progress-entry.entity';
 import type { ProgressEntryResponse } from './interfaces/progress-entry-response.interface';
+import type { ProgressFilterOptionsResponse } from './interfaces/progress-filter-options-response.interface';
 import type { RecordableItemResponse } from './interfaces/recordable-item-response.interface';
 import { PROGRESS_ENTRY_RELATIONS } from './lookups/progress-entry.lookup';
 import { toProgressEntryResponse } from './mappers/progress-entry.mapper';
+
+interface AuthorRow {
+  id: string;
+  fullName: string;
+}
 
 @Injectable()
 export class ProgressService {
@@ -59,5 +67,32 @@ export class ProgressService {
 
     const rows = await builder.getRawMany<{ budgetItemId: string; quantity: string }>();
     return new Map(rows.map((row) => [row.budgetItemId, Number(row.quantity)]));
+  }
+
+  // authors solo llega al arquitecto: el residente no filtra por quién registró.
+  async findFilterOptions(projectId: string, user: User): Promise<ProgressFilterOptionsResponse> {
+    const categories = await this.budgetLookup.findCategoryNames(projectId);
+    const options: ProgressFilterOptionsResponse = {
+      categories: categories.map(({ id, name }) => ({ id, name })),
+      budgetItems: categories.flatMap((category) => category.items.map(({ id, description }) =>
+        ({ id, categoryId: category.id, description }))),
+    };
+    if (!user.roles.includes(ValidRoles.architect)) return options;
+
+    return { ...options, authors: await this.findAuthors(projectId) };
+  }
+
+  private findAuthors(projectId: string): Promise<AuthorRow[]> {
+    return this.progressRepository.createQueryBuilder('entry')
+      .innerJoin('entry.project', 'project')
+      .innerJoin('entry.recordedBy', 'author')
+      .select('author.id', 'id')
+      .addSelect('author.fullName', 'fullName')
+      .where('project.id = :projectId', { projectId })
+      .andWhere('entry.isActive = true')
+      .groupBy('author.id')
+      .addGroupBy('author.fullName')
+      .orderBy('author.fullName', 'ASC')
+      .getRawMany<AuthorRow>();
   }
 }

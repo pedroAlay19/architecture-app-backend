@@ -17,7 +17,7 @@ import { DtoValidationPipe } from '../common/pipes/dto-validation.pipe';
 import { Project } from '../projects/entities/project.entity';
 import { ProgressEntry } from './entities/progress-entry.entity';
 import { ProgressModule } from './progress.module';
-import { GetProgressFilterOptionsUseCase } from './use-cases/get-progress-filter-options.use-case';
+import { ProgressService } from './progress.service';
 
 const ownerId = '50659893-4583-4018-8d59-3d913811e645';
 const otherUserId = '0464aec3-9563-4925-860c-5544c04de17c';
@@ -287,8 +287,8 @@ describe('Progress routes', () => {
 
   it('does not send authors to a resident', async () => {
     categoryRepository.find.mockResolvedValue([]);
-    const useCase = app.get(GetProgressFilterOptionsUseCase);
-    const options = await useCase.execute(projectId, { roles: ['resident'] } as User);
+    const service = app.get(ProgressService);
+    const options = await service.findFilterOptions(projectId, { roles: ['resident'] } as User);
 
     expect(options).toEqual({ categories: [], budgetItems: [] });
     expect(progressRepository.createQueryBuilder).not.toHaveBeenCalled();

@@ -10,7 +10,6 @@ import { PaginationQueryDto } from '../common/dto/pagination-query.dto';
 import { CreateResidentDto } from './dto/create-resident.dto';
 import { ResidentsService } from './residents.service';
 import { CreateResidentUseCase } from './use-cases/create-resident.use-case';
-import { ListAvailableResidentsUseCase } from './use-cases/list-available-residents.use-case';
 import { ListResidentActivityUseCase } from './use-cases/list-resident-activity.use-case';
 import { ListResidentsUseCase } from './use-cases/list-residents.use-case';
 
@@ -22,7 +21,6 @@ export class ResidentsController {
     private readonly listResidents: ListResidentsUseCase,
     private readonly createResident: CreateResidentUseCase,
     private readonly listResidentActivity: ListResidentActivityUseCase,
-    private readonly listAvailableResidents: ListAvailableResidentsUseCase,
   ) {}
 
   @Get()
@@ -34,7 +32,7 @@ export class ResidentsController {
   @Get('available')
   @ResponseMessage(MESSAGES.COMMON.FOUND)
   findAvailable(@GetUser() architect: User) {
-    return this.listAvailableResidents.execute(architect.id);
+    return this.residentsService.findAvailable(architect.id);
   }
 
   @Get(':residentId')
