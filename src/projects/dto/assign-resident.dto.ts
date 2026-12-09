@@ -1,7 +1,6 @@
-import { IsEmail, IsString } from 'class-validator';
+import { IsUUID } from 'class-validator';
 
 export class AssignResidentDto {
-  @IsString()
-  @IsEmail()
-  email: string;
+  @IsUUID()
+  residentId: string;
 }

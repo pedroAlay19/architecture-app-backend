@@ -28,7 +28,7 @@ export const MESSAGES = {
     BUDGET_ITEM_NOT_FOUND: 'El rubro no existe o no pertenece al proyecto',
     RECORDED_AT_IN_FUTURE: 'La fecha del avance no puede estar en el futuro',
     RECORDED_AT_BEFORE_PROJECT_START: 'La fecha del avance no puede ser anterior al inicio de la obra',
-    RESIDENT_NOT_FOUND: 'No existe un residente activo con ese correo',
+    RESIDENT_NOT_FOUND: 'El residente no existe o no está entre tus residentes',
     INVALID_LOCATION_COORDINATES: 'Las coordenadas de ubicación no son válidas',
   },
 } as const;

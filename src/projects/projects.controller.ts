@@ -96,9 +96,10 @@ export class ProjectsController {
   @ResponseMessage(MESSAGES.COMMON.UPDATED)
   assignResident(
     @CurrentProject() project: Project,
+    @GetUser() architect: User,
     @Body() dto: AssignResidentDto,
   ) {
-    return this.assignProjectResident.execute(project.id, dto);
+    return this.assignProjectResident.execute(project.id, architect.id, dto);
   }
 
   @Delete(':projectId/resident')

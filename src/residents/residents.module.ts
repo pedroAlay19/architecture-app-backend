@@ -8,12 +8,19 @@ import { Project } from '../projects/entities/project.entity';
 import { ResidentDirectoryLookup } from './lookups/resident-directory.lookup';
 import { ResidentsController } from './residents.controller';
 import { CreateResidentUseCase } from './use-cases/create-resident.use-case';
+import { ListAvailableResidentsUseCase } from './use-cases/list-available-residents.use-case';
 import { ListResidentActivityUseCase } from './use-cases/list-resident-activity.use-case';
 import { ListResidentsUseCase } from './use-cases/list-residents.use-case';
 
 @Module({
   imports: [AuthModule, TypeOrmModule.forFeature([User, Project, ProgressEntry])],
   controllers: [ResidentsController],
-  providers: [ResidentDirectoryLookup, ListResidentsUseCase, CreateResidentUseCase, ListResidentActivityUseCase],
+  providers: [
+    ResidentDirectoryLookup,
+    ListResidentsUseCase,
+    ListAvailableResidentsUseCase,
+    CreateResidentUseCase,
+    ListResidentActivityUseCase,
+  ],
 })
 export class ResidentsModule {}

@@ -30,6 +30,18 @@ export class ResidentDirectoryLookup {
     });
   }
 
+  // Disponible: residente propio sin ninguna obra activa asignada, de cualquier arquitecto.
+  findAvailableCreatedBy(architectId: string): Promise<User[]> {
+    return this.userRepository.createQueryBuilder('user')
+      .leftJoin(Project, 'project', '"project"."residentId" = "user"."id" AND "project"."isActive" = true')
+      .where('"user"."createdById" = :architectId', { architectId })
+      .andWhere('"user"."isActive" = true')
+      .andWhere(':role = ANY("user"."roles")', { role: ValidRoles.resident })
+      .andWhere('"project"."id" IS NULL')
+      .orderBy('"user"."fullName"', 'ASC')
+      .getMany();
+  }
+
   findProjectsWithResident(architectId: string): Promise<Project[]> {
     return this.projectRepository.find({
       where: { contractor: { id: architectId }, isActive: true },

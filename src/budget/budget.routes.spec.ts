@@ -25,9 +25,13 @@ const jwtSecret = 'test-only-secret';
 
 const projectRepository = { findOne: jest.fn(), findAndCount: jest.fn(), find: jest.fn(), query: jest.fn() };
 const categoryRepository = { exists: jest.fn(), find: jest.fn(), delete: jest.fn() };
-const mockManager = { findOne: jest.fn(), count: jest.fn(), create: jest.fn(), save: jest.fn() };
+const mockManager = { findOne: jest.fn(), count: jest.fn(), create: jest.fn(), save: jest.fn(), update: jest.fn() };
+const userRepository = {
+  findOneBy: async ({ id }: { id: string }) => ({ id, isActive: true, roles: ['architect'] }),
+  findOne: jest.fn(),
+};
 const repositories = new Map<unknown, unknown>([
-  [User, { findOneBy: async ({ id }: { id: string }) => ({ id, isActive: true, roles: ['architect'] }) }],
+  [User, userRepository],
   [Project, projectRepository],
   [BudgetCategory, categoryRepository],
 ]);
@@ -197,5 +201,34 @@ describe('Project and budget routes', () => {
       .set('Authorization', 'Bearer ' + ownerToken)
       .expect(409);
     expect(response.body).toMatchObject({ message: MESSAGES.RULES.BUDGET_HAS_PROGRESS });
+  });
+
+  it('assigns only a resident created by the architect, by id', async () => {
+    const residentId = '6f0b7a3e-1c2d-4e5f-8a9b-0c1d2e3f4a5b';
+    const resident = { id: residentId, fullName: 'Residente', email: 'residente@obra.com' };
+    mockManager.findOne.mockResolvedValue({ id: projectId });
+
+    await request(server).put(projectUrl + '/resident')
+      .set('Authorization', 'Bearer ' + ownerToken)
+      .send({ email: 'residente@obra.com' })
+      .expect(400);
+
+    userRepository.findOne.mockResolvedValueOnce(null);
+    const foreign = await request(server).put(projectUrl + '/resident')
+      .set('Authorization', 'Bearer ' + ownerToken)
+      .send({ residentId })
+      .expect(404);
+    expect(foreign.body).toMatchObject({ message: MESSAGES.RULES.RESIDENT_NOT_FOUND });
+
+    userRepository.findOne.mockResolvedValueOnce(resident);
+    const assigned = await request(server).put(projectUrl + '/resident')
+      .set('Authorization', 'Bearer ' + ownerToken)
+      .send({ residentId })
+      .expect(200);
+    expect(assigned.body).toMatchObject({ data: { id: residentId, fullName: 'Residente' } });
+    expect(userRepository.findOne).toHaveBeenLastCalledWith({
+      where: expect.objectContaining({ id: residentId, createdBy: { id: ownerId } }),
+    });
+    expect(mockManager.update).toHaveBeenCalledWith(Project, { id: projectId }, { resident: { id: residentId } });
   });
 });

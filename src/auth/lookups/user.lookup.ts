@@ -12,9 +12,14 @@ export class UserLookup {
     private readonly userRepository: Repository<User>,
   ) {}
 
-  findActiveByEmailAndRole(email: string, role: ValidRoles): Promise<User | null> {
+  findActiveResidentCreatedBy(residentId: string, architectId: string): Promise<User | null> {
     return this.userRepository.findOne({
-      where: { email: email.toLowerCase().trim(), isActive: true, roles: ArrayContains([role]) },
+      where: {
+        id: residentId,
+        isActive: true,
+        roles: ArrayContains([ValidRoles.resident]),
+        createdBy: { id: architectId },
+      },
     });
   }
 }

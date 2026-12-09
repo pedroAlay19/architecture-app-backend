@@ -2,7 +2,6 @@ import { Injectable, NotFoundException } from '@nestjs/common';
 import { DataSource } from 'typeorm';
 import type { EntityManager } from 'typeorm';
 
-import { ValidRoles } from '../../auth/interfaces/valid-roles';
 import { UserLookup } from '../../auth/lookups/user.lookup';
 import { MESSAGES } from '../../common/constants/messages.constants';
 import { AssignResidentDto } from '../dto/assign-resident.dto';
@@ -19,8 +18,8 @@ export class AssignProjectResidentUseCase {
     private readonly projectAccessLookup: ProjectAccessLookup,
   ) {}
 
-  async execute(projectId: string, dto: AssignResidentDto): Promise<ProjectResidentResponse> {
-    const resident = await this.userLookup.findActiveByEmailAndRole(dto.email, ValidRoles.resident);
+  async execute(projectId: string, architectId: string, dto: AssignResidentDto): Promise<ProjectResidentResponse> {
+    const resident = await this.userLookup.findActiveResidentCreatedBy(dto.residentId, architectId);
     if (!resident) throw new NotFoundException(MESSAGES.RULES.RESIDENT_NOT_FOUND);
 
     // Una obra tiene un solo residente: asignar otro reemplaza al anterior.
