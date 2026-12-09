@@ -8,6 +8,7 @@ import { MESSAGES } from '../common/constants/messages.constants';
 import { ResponseMessage } from '../common/decorators/response-message.decorator';
 import { PaginationQueryDto } from '../common/dto/pagination-query.dto';
 import { CreateResidentDto } from './dto/create-resident.dto';
+import { ResidentsService } from './residents.service';
 import { CreateResidentUseCase } from './use-cases/create-resident.use-case';
 import { ListAvailableResidentsUseCase } from './use-cases/list-available-residents.use-case';
 import { ListResidentActivityUseCase } from './use-cases/list-resident-activity.use-case';
@@ -17,6 +18,7 @@ import { ListResidentsUseCase } from './use-cases/list-residents.use-case';
 @Auth(ValidRoles.architect)
 export class ResidentsController {
   constructor(
+    private readonly residentsService: ResidentsService,
     private readonly listResidents: ListResidentsUseCase,
     private readonly createResident: CreateResidentUseCase,
     private readonly listResidentActivity: ListResidentActivityUseCase,
@@ -33,6 +35,12 @@ export class ResidentsController {
   @ResponseMessage(MESSAGES.COMMON.FOUND)
   findAvailable(@GetUser() architect: User) {
     return this.listAvailableResidents.execute(architect.id);
+  }
+
+  @Get(':residentId')
+  @ResponseMessage(MESSAGES.COMMON.FOUND)
+  findOne(@GetUser() architect: User, @Param('residentId', ParseUUIDPipe) residentId: string) {
+    return this.residentsService.findOne(architect.id, residentId);
   }
 
   @Post()
