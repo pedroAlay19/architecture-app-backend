@@ -22,8 +22,7 @@ export function buildProgressSummary(
   const categories = budget.categories.map((category) => toCategorySummary(category, executedByItem));
 
   return {
-    project: { id: project.id, name: project.name, location: project.location, status: project.status },
-    progressPercent: averageProgress(categories.flatMap((category) => category.items)),
+    project: { name: project.name, location: project.location },
     categories,
   };
 }

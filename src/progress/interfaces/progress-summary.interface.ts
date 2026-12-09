@@ -18,9 +18,8 @@ export interface ProgressSummaryCategory {
   items: ProgressSummaryItem[];
 }
 
-// Sin montos: lo consumen el arquitecto y el residente.
+// Sin montos: lo consumen el arquitecto y el residente en la pantalla de la obra.
 export interface ProgressSummary {
-  project: Pick<Project, 'id' | 'name' | 'location' | 'status'>;
-  progressPercent: number;
+  project: Pick<Project, 'name' | 'location'>;
   categories: ProgressSummaryCategory[];
 }

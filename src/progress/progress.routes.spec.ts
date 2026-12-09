@@ -206,8 +206,6 @@ describe('Progress routes', () => {
 
     expect(response.body).toMatchObject({
       data: {
-        project: { id: projectId },
-        progressPercent: 20,
         categories: [{
           id: 'category-id',
           name: 'Obra civil',
@@ -223,6 +221,7 @@ describe('Progress routes', () => {
         }],
       },
     });
+    expect(response.body.data).not.toHaveProperty('progressPercent');
   });
 
   it('updates and deactivates a progress entry', async () => {
