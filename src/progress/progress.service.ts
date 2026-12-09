@@ -34,7 +34,7 @@ export class ProgressService {
       relations: PROGRESS_ENTRY_RELATIONS,
     });
     if (!entry) throw new NotFoundException(MESSAGES.COMMON.NOT_FOUND);
-    return toProgressEntryResponse(entry);
+    return toProgressEntryResponse(projectId, entry);
   }
 
   async findRecordableItems(projectId: string, query: FindRecordableItemsQueryDto): Promise<RecordableItemResponse[]> {

@@ -6,7 +6,7 @@ import { ProgressEntry } from '../entities/progress-entry.entity';
 import type { ProgressEntryResponse } from '../interfaces/progress-entry-response.interface';
 import { toProgressEntryResponse } from '../mappers/progress-entry.mapper';
 
-export const PROGRESS_ENTRY_RELATIONS = { budgetItem: true, recordedBy: true } as const;
+export const PROGRESS_ENTRY_RELATIONS = { budgetItem: true, recordedBy: true, photos: true } as const;
 
 @Injectable()
 export class ProgressEntryLookup {
@@ -20,12 +20,12 @@ export class ProgressEntryLookup {
     });
   }
 
-  async getResponse(progressId: string, manager: EntityManager): Promise<ProgressEntryResponse> {
+  async getResponse(projectId: string, progressId: string, manager: EntityManager): Promise<ProgressEntryResponse> {
     const entry = await manager.findOne(ProgressEntry, {
       where: { id: progressId },
       relations: PROGRESS_ENTRY_RELATIONS,
     });
     if (!entry) throw new NotFoundException(MESSAGES.COMMON.NOT_FOUND);
-    return toProgressEntryResponse(entry);
+    return toProgressEntryResponse(projectId, entry);
   }
 }

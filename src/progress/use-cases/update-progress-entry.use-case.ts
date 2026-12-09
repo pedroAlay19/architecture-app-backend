@@ -38,7 +38,7 @@ export class UpdateProgressEntryUseCase {
       if (Object.keys(changes).length) {
         await manager.update(ProgressEntry, { id: progressId, isActive: true }, changes);
       }
-      return this.progressEntryLookup.getResponse(progressId, manager);
+      return this.progressEntryLookup.getResponse(projectId, progressId, manager);
     });
   }
 }

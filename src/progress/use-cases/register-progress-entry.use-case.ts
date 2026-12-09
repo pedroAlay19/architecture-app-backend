@@ -53,7 +53,7 @@ export class RegisterProgressEntryUseCase {
       });
       const saved: ProgressEntry = await manager.save(entry);
 
-      return this.progressEntryLookup.getResponse(saved.id, manager);
+      return this.progressEntryLookup.getResponse(projectId, saved.id, manager);
     });
   }
 }

@@ -1,7 +1,9 @@
 import type { ProgressEntry } from '../entities/progress-entry.entity';
 import type { ProgressEntryResponse } from '../interfaces/progress-entry-response.interface';
+import { toProgressPhotoResponse } from './progress-photo.mapper';
 
-export function toProgressEntryResponse(entry: ProgressEntry): ProgressEntryResponse {
+export function toProgressEntryResponse(projectId: string, entry: ProgressEntry): ProgressEntryResponse {
+  const photos = [...(entry.photos ?? [])].sort((a, b) => a.createdAt.getTime() - b.createdAt.getTime());
   return {
     id: entry.id,
     budgetItem: {
@@ -21,5 +23,6 @@ export function toProgressEntryResponse(entry: ProgressEntry): ProgressEntryResp
     notes: entry.notes,
     latitude: entry.latitude,
     longitude: entry.longitude,
+    photos: photos.map((photo) => toProgressPhotoResponse(projectId, entry.id, photo)),
   };
 }

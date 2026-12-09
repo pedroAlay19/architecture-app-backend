@@ -1,3 +1,5 @@
+import type { ProgressPhotoResponse } from './progress-photo-response.interface';
+
 export interface ProgressBudgetItemResponse {
   id: string;
   code: string | null;
@@ -14,4 +16,5 @@ export interface ProgressEntryResponse {
   notes: string | null;
   latitude: number;
   longitude: number;
+  photos: ProgressPhotoResponse[];
 }

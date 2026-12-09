@@ -29,6 +29,8 @@ export const MESSAGES = {
     RECORDED_AT_IN_FUTURE: 'La fecha del avance no puede estar en el futuro',
     RECORDED_AT_BEFORE_PROJECT_START: 'La fecha del avance no puede ser anterior al inicio de la obra',
     RESIDENT_NOT_FOUND: 'El residente no existe o no está entre tus residentes',
+    PROGRESS_PHOTO_REQUIRED: 'Sube fotos JPG, PNG o WebP de hasta 5 MB',
+    TOO_MANY_PROGRESS_PHOTOS: (max: number) => `Un avance admite como máximo ${max} fotos`,
     INVALID_LOCATION_COORDINATES: 'Las coordenadas de ubicación no son válidas',
   },
 } as const;

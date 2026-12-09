@@ -28,7 +28,7 @@ export class ListProgressEntriesUseCase {
 
     if (!query.pagination) {
       const entries = await this.progressRepository.find({ where, relations, order });
-      return entries.map(toProgressEntryResponse);
+      return entries.map((entry) => toProgressEntryResponse(projectId, entry));
     }
 
     const { page, limit, skip } = query.pagination;
@@ -36,7 +36,7 @@ export class ListProgressEntriesUseCase {
       where, relations, order, skip, take: limit,
     });
     return {
-      data: entries.map(toProgressEntryResponse),
+      data: entries.map((entry) => toProgressEntryResponse(projectId, entry)),
       metadata: buildPagination(total, page, limit),
     };
   }
