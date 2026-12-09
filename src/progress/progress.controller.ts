@@ -13,6 +13,7 @@ import { CreateProgressEntryDto } from './dto/create-progress-entry.dto';
 import { FindProgressQueryDto } from './dto/find-progress-query.dto';
 import { UpdateProgressEntryDto } from './dto/update-progress-entry.dto';
 import { GetFinancialSummaryUseCase } from './use-cases/get-financial-summary.use-case';
+import { GetProgressFilterOptionsUseCase } from './use-cases/get-progress-filter-options.use-case';
 import { GetProgressSummaryUseCase } from './use-cases/get-progress-summary.use-case';
 import { ListProgressEntriesUseCase } from './use-cases/list-progress-entries.use-case';
 import { RegisterProgressEntryUseCase } from './use-cases/register-progress-entry.use-case';
@@ -26,6 +27,7 @@ export class ProgressController {
     private readonly listProgressEntries: ListProgressEntriesUseCase,
     private readonly getProgressSummary: GetProgressSummaryUseCase,
     private readonly getFinancialSummary: GetFinancialSummaryUseCase,
+    private readonly getProgressFilterOptions: GetProgressFilterOptionsUseCase,
     private readonly registerProgressEntry: RegisterProgressEntryUseCase,
     private readonly updateProgressEntry: UpdateProgressEntryUseCase,
     private readonly voidProgressEntry: VoidProgressEntryUseCase,
@@ -48,6 +50,12 @@ export class ProgressController {
     @Query() query: FindProgressQueryDto,
   ) {
     return this.listProgressEntries.execute(project.id, query);
+  }
+
+  @Get('filter-options')
+  @ResponseMessage(MESSAGES.COMMON.FOUND)
+  filterOptions(@CurrentProject() project: Project, @GetUser() user: User) {
+    return this.getProgressFilterOptions.execute(project.id, user);
   }
 
   @Get('summary')

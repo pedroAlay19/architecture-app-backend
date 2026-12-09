@@ -17,6 +17,7 @@ import { DtoValidationPipe } from '../common/pipes/dto-validation.pipe';
 import { Project } from '../projects/entities/project.entity';
 import { ProgressEntry } from './entities/progress-entry.entity';
 import { ProgressModule } from './progress.module';
+import { GetProgressFilterOptionsUseCase } from './use-cases/get-progress-filter-options.use-case';
 
 const ownerId = '50659893-4583-4018-8d59-3d913811e645';
 const otherUserId = '0464aec3-9563-4925-860c-5544c04de17c';
@@ -26,7 +27,7 @@ const budgetItemId = 'b0b22f0e-7f5c-4a3a-a3b2-0e6c2e5a7f11';
 const projectUrl = '/api/projects/' + projectId + '/progress';
 
 const projectRepository = { findOne: jest.fn() };
-const progressRepository = { find: jest.fn(), findAndCount: jest.fn() };
+const progressRepository = { find: jest.fn(), findAndCount: jest.fn(), createQueryBuilder: jest.fn() };
 const categoryRepository = { find: jest.fn() };
 const budgetItemRepository = { findOne: jest.fn() };
 const mockManager = {
@@ -254,5 +255,43 @@ describe('Progress routes', () => {
 
   afterAll(async () => {
     await app?.close();
+  });
+
+  it('lists filter options with ids and names only, including authors for the architect', async () => {
+    categoryRepository.find.mockResolvedValue([
+      { id: 'category-id', name: 'Obra civil', items: [{ id: budgetItemId, description: 'Excavación' }] },
+    ]);
+    const authorsQuery = {
+      innerJoin: jest.fn().mockReturnThis(),
+      select: jest.fn().mockReturnThis(),
+      addSelect: jest.fn().mockReturnThis(),
+      where: jest.fn().mockReturnThis(),
+      andWhere: jest.fn().mockReturnThis(),
+      groupBy: jest.fn().mockReturnThis(),
+      addGroupBy: jest.fn().mockReturnThis(),
+      orderBy: jest.fn().mockReturnThis(),
+      getRawMany: jest.fn().mockResolvedValue([{ id: ownerId, fullName: 'Usuario' }]),
+    };
+    progressRepository.createQueryBuilder.mockReturnValue(authorsQuery);
+
+    const response = await request(server).get(projectUrl + '/filter-options')
+      .set('Authorization', 'Bearer ' + ownerToken)
+      .expect(200);
+
+    expect(response.body.data).toEqual({
+      categories: [{ id: 'category-id', name: 'Obra civil' }],
+      budgetItems: [{ id: budgetItemId, categoryId: 'category-id', description: 'Excavación' }],
+      authors: [{ id: ownerId, fullName: 'Usuario' }],
+    });
+    expect(authorsQuery.where).toHaveBeenCalledWith('project.id = :projectId', { projectId });
+  });
+
+  it('does not send authors to a resident', async () => {
+    categoryRepository.find.mockResolvedValue([]);
+    const useCase = app.get(GetProgressFilterOptionsUseCase);
+    const options = await useCase.execute(projectId, { roles: ['resident'] } as User);
+
+    expect(options).toEqual({ categories: [], budgetItems: [] });
+    expect(progressRepository.createQueryBuilder).not.toHaveBeenCalled();
   });
 });

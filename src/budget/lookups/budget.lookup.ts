@@ -27,6 +27,16 @@ export class BudgetLookup {
     return toBudgetTree(categories);
   }
 
+  // Solo nombres e ids, sin cantidades ni precios: sirve para listas de selección.
+  findCategoryNames(projectId: string): Promise<BudgetCategory[]> {
+    return this.budgetCategoryRepository.find({
+      where: { project: { id: projectId } },
+      relations: { items: true },
+      select: { id: true, name: true, items: { id: true, description: true } },
+      order: { order: 'ASC', items: { order: 'ASC' } },
+    });
+  }
+
   findItemForProject(
     projectId: string,
     budgetItemId: string,
