@@ -29,6 +29,6 @@ import { UserLookup } from './lookups/user.lookup';
   ],
   controllers: [AuthController],
   providers: [AuthService, JwtStrategy, UserLookup],
-  exports: [TypeOrmModule, JwtStrategy, PassportModule, JwtModule, UserLookup]
+  exports: [JwtStrategy, PassportModule, JwtModule, AuthService, UserLookup]
 })
 export class AuthModule {}
