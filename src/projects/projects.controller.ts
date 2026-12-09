@@ -17,7 +17,6 @@ import { ProjectSyncService } from './services/project-sync.service';
 import { AssignResidentDto } from './dto/assign-resident.dto';
 import { AssignProjectResidentUseCase } from './use-cases/assign-project-resident.use-case';
 import { RemoveProjectResidentUseCase } from './use-cases/remove-project-resident.use-case';
-import { GetProjectOverviewsUseCase } from './use-cases/get-project-overviews.use-case';
 
 @Controller('projects')
 export class ProjectsController {
@@ -26,7 +25,6 @@ export class ProjectsController {
     private readonly projectSyncService: ProjectSyncService,
     private readonly assignProjectResident: AssignProjectResidentUseCase,
     private readonly removeProjectResident: RemoveProjectResidentUseCase,
-    private readonly getProjectOverviews: GetProjectOverviewsUseCase,
   ) {}
 
   @Post()
@@ -64,7 +62,7 @@ export class ProjectsController {
   @Auth(ValidRoles.architect)
   @ResponseMessage(MESSAGES.COMMON.FOUND)
   overview(@GetUser() contractor: User) {
-    return this.getProjectOverviews.execute(contractor.id);
+    return this.projectsService.findOverviews(contractor.id);
   }
 
   @Get('assigned')

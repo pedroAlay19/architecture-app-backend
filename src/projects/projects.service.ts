@@ -12,7 +12,11 @@ import { PROJECT_LIST_ORDER } from './constants/project-list.constants';
 import { buildProjectFilters } from './utils/build-project-filters';
 import type { PaginatedResult } from '../common/interfaces/paginated-result.interface';
 import type { FindProjectsQueryDto } from './dto/find-projects-query.dto';
-import { toProjectResidentResponse } from './mappers/project-resident.mapper';
+import { ProgressLookup } from '../progress/lookups/progress.lookup';
+import type { ProjectDetailResponse } from './interfaces/project-detail-response.interface';
+import type { ProjectOverview } from './interfaces/project-overview.interface';
+import { toProjectDetailResponse } from './mappers/project-detail.mapper';
+import { buildProjectOverviews } from './utils/build-project-overviews';
 import type { AssignedProject } from './interfaces/assigned-project.interface';
 
 const ASSIGNED_PROJECT_FIELDS = {
@@ -28,6 +32,7 @@ export class ProjectsService {
     private readonly projectRepository: Repository<Project>,
 
     private readonly budgetLookup: BudgetLookup,
+    private readonly progressLookup: ProgressLookup,
   ) {}
 
   async create(createProjectDto: CreateProjectDto, contractor: User) {
@@ -130,21 +135,26 @@ export class ProjectsService {
     }
   }
 
-  async findOne(project: Project) {
+  async findOne(project: Project): Promise<ProjectDetailResponse> {
     const [budget, withResident] = await Promise.all([
       this.budgetLookup.getTree(project.id),
-      this.projectRepository.findOne({
-        where: { id: project.id },
+      this.projectRepository.findOne({ where: { id: project.id }, relations: { resident: true } }),
+    ]);
+    return toProjectDetailResponse(project, withResident?.resident ?? null, budget);
+  }
+
+  // Avance y última actividad de todas las obras activas del arquitecto, sin una consulta por obra.
+  async findOverviews(architectId: string): Promise<ProjectOverview[]> {
+    const [projects, planned, executedByItem, lastProgressByProject] = await Promise.all([
+      this.projectRepository.find({
+        where: { contractor: { id: architectId }, isActive: true },
         relations: { resident: true },
       }),
+      this.budgetLookup.findPlannedItemsByArchitect(architectId),
+      this.progressLookup.sumExecutedByItemForArchitect(architectId),
+      this.progressLookup.findLastProgressByProject(architectId),
     ]);
-    const resident = withResident?.resident;
-
-    return {
-      ...project,
-      resident: resident ? toProjectResidentResponse(resident) : null,
-      budget: { ...budget, hasBudget: budget.categories.length > 0 },
-    };
+    return buildProjectOverviews(projects, { planned, executedByItem, lastProgressByProject });
   }
   
   private calculateEstimatedEndDate(startDate: string, durationDays: number): string {

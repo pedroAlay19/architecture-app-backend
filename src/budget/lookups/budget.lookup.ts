@@ -8,6 +8,8 @@ import { BudgetItem } from '../entities/budget-item.entity';
 import { toBudgetTree } from '../mappers/budget-tree.mapper';
 import type { BudgetTree } from '../interfaces/budget-tree.interface';
 
+import type { PlannedItem } from '../interfaces/planned-item.interface';
+
 @Injectable()
 export class BudgetLookup {
   constructor(
@@ -49,5 +51,20 @@ export class BudgetLookup {
       where: { id: budgetItemId, category: { project: { id: projectId } } },
       relations: { category: true },
     });
+  }
+
+  // Rubros de todas las obras activas del arquitecto en una sola consulta.
+  async findPlannedItemsByArchitect(architectId: string): Promise<PlannedItem[]> {
+    const rows = await this.budgetItemRepository.createQueryBuilder('item')
+      .innerJoin('item.category', 'category')
+      .innerJoin('category.project', 'project')
+      .innerJoin('project.contractor', 'contractor')
+      .select('project.id', 'projectId')
+      .addSelect('item.id', 'budgetItemId')
+      .addSelect('item.quantity', 'plannedQuantity')
+      .where('contractor.id = :architectId', { architectId })
+      .andWhere('project.isActive = true')
+      .getRawMany<{ projectId: string; budgetItemId: string; plannedQuantity: string }>();
+    return rows.map((row) => ({ ...row, plannedQuantity: Number(row.plannedQuantity) }));
   }
 }

@@ -1,4 +1,5 @@
 import { Module } from '@nestjs/common';
+import { ProgressModule } from '../progress/progress.module';
 import { ProjectsService } from './projects.service';
 import { ProjectsController } from './projects.controller';
 import { TypeOrmModule } from '@nestjs/typeorm';
@@ -9,17 +10,14 @@ import { ProjectAccessModule } from './project-access.module';
 import { ProjectSyncService } from './services/project-sync.service';
 import { AssignProjectResidentUseCase } from './use-cases/assign-project-resident.use-case';
 import { RemoveProjectResidentUseCase } from './use-cases/remove-project-resident.use-case';
-import { GetProjectOverviewsUseCase } from './use-cases/get-project-overviews.use-case';
-import { ProjectOverviewLookup } from './lookups/project-overview.lookup';
-import { BudgetItem } from '../budget/entities/budget-item.entity';
-import { ProgressEntry } from '../progress/entities/progress-entry.entity';
 
 @Module({
   imports: [
-    TypeOrmModule.forFeature([Project, BudgetItem, ProgressEntry]),
+    TypeOrmModule.forFeature([Project]),
     AuthModule,
     ProjectAccessModule,
-    BudgetModule
+    BudgetModule,
+    ProgressModule,
   ],
   controllers: [ProjectsController],
   providers: [
@@ -27,8 +25,6 @@ import { ProgressEntry } from '../progress/entities/progress-entry.entity';
     ProjectSyncService,
     AssignProjectResidentUseCase,
     RemoveProjectResidentUseCase,
-    ProjectOverviewLookup,
-    GetProjectOverviewsUseCase,
   ],
 })
 export class ProjectsModule {}
