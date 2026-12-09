@@ -1,10 +1,11 @@
 import { BadRequestException } from '@nestjs/common';
-import { Between, LessThanOrEqual, MoreThanOrEqual } from 'typeorm';
+import { And, LessThan, MoreThanOrEqual } from 'typeorm';
 import type { FindOptionsWhere } from 'typeorm';
 
 import { MESSAGES } from '../../common/constants/messages.constants';
 import type { FindProgressQueryDto } from '../dto/find-progress-query.dto';
 import type { ProgressEntry } from '../entities/progress-entry.entity';
+import { startOfNextProjectDay, startOfProjectDay } from './project-day-bounds';
 
 export function buildProgressFilters(
   projectId: string,
@@ -29,12 +30,9 @@ function budgetItemFilter({ budgetItemId, categoryId }: FindProgressQueryDto) {
 }
 
 function recordedAtRange(from?: string, to?: string) {
-  if (from && to) {
-    const start = new Date(from);
-    const end = new Date(to);
-    if (start > end) throw new BadRequestException(MESSAGES.RULES.INVALID_START_DATE_RANGE);
-    return Between(start, end);
-  }
-  if (from) return MoreThanOrEqual(new Date(from));
-  if (to) return LessThanOrEqual(new Date(to));
+  if (from && to && from > to) throw new BadRequestException(MESSAGES.RULES.INVALID_START_DATE_RANGE);
+  const start = from ? MoreThanOrEqual(startOfProjectDay(from)) : undefined;
+  const end = to ? LessThan(startOfNextProjectDay(to)) : undefined;
+  if (start && end) return And(start, end);
+  return start ?? end;
 }
