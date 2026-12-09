@@ -6,7 +6,6 @@ import { BudgetLookup } from '../../budget/lookups/budget.lookup';
 import { ProgressEntry } from '../entities/progress-entry.entity';
 import type { FinancialSummary } from '../interfaces/financial-summary.interface';
 import { buildFinancialSummary } from '../utils/build-financial-summary';
-import { toProjectDate } from '../utils/to-project-date';
 
 @Injectable()
 export class GetFinancialSummaryUseCase {
@@ -28,7 +27,6 @@ export class GetFinancialSummaryUseCase {
     return buildFinancialSummary(budget, entries.map((entry) => ({
       budgetItemId: entry.budgetItem.id,
       quantity: entry.quantity,
-      date: toProjectDate(entry.recordedAt),
     })));
   }
 }

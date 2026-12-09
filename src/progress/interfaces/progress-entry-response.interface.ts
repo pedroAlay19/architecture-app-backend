@@ -7,7 +7,6 @@ export interface ProgressBudgetItemResponse {
 
 export interface ProgressEntryResponse {
   id: string;
-  projectId: string;
   budgetItem: ProgressBudgetItemResponse;
   recordedBy: { id: string; fullName: string };
   quantity: number;
@@ -15,5 +14,4 @@ export interface ProgressEntryResponse {
   notes: string | null;
   latitude: number;
   longitude: number;
-  isActive: boolean;
 }

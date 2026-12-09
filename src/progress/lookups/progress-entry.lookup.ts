@@ -6,7 +6,7 @@ import { ProgressEntry } from '../entities/progress-entry.entity';
 import type { ProgressEntryResponse } from '../interfaces/progress-entry-response.interface';
 import { toProgressEntryResponse } from '../mappers/progress-entry.mapper';
 
-export const PROGRESS_ENTRY_RELATIONS = { project: true, budgetItem: true, recordedBy: true } as const;
+export const PROGRESS_ENTRY_RELATIONS = { budgetItem: true, recordedBy: true } as const;
 
 @Injectable()
 export class ProgressEntryLookup {

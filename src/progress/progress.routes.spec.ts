@@ -144,7 +144,6 @@ describe('Progress routes', () => {
     expect(response.body).toMatchObject({
       data: {
         id: progressId,
-        projectId,
         budgetItem: { id: budgetItemId, unit: 'M3' },
         quantity: 2,
         latitude: -12.046374,

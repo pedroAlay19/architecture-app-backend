@@ -4,7 +4,6 @@ import type { ProgressEntryResponse } from '../interfaces/progress-entry-respons
 export function toProgressEntryResponse(entry: ProgressEntry): ProgressEntryResponse {
   return {
     id: entry.id,
-    projectId: entry.project.id,
     budgetItem: {
       id: entry.budgetItem.id,
       code: entry.budgetItem.code,
@@ -22,6 +21,5 @@ export function toProgressEntryResponse(entry: ProgressEntry): ProgressEntryResp
     notes: entry.notes,
     latitude: entry.latitude,
     longitude: entry.longitude,
-    isActive: entry.isActive,
   };
 }
