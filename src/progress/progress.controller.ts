@@ -11,6 +11,7 @@ import { ProjectAuth } from '../projects/decorators/project-auth.decorator';
 import type { Project } from '../projects/entities/project.entity';
 import { CreateProgressEntryDto } from './dto/create-progress-entry.dto';
 import { FindProgressQueryDto } from './dto/find-progress-query.dto';
+import { FindRecordableItemsQueryDto } from './dto/find-recordable-items-query.dto';
 import { UpdateProgressEntryDto } from './dto/update-progress-entry.dto';
 import { ProgressService } from './progress.service';
 import { GetFinancialSummaryUseCase } from './use-cases/get-financial-summary.use-case';
@@ -52,6 +53,12 @@ export class ProgressController {
     @Query() query: FindProgressQueryDto,
   ) {
     return this.listProgressEntries.execute(project.id, query);
+  }
+
+  @Get('budget-items')
+  @ResponseMessage(MESSAGES.COMMON.FOUND)
+  recordableItems(@CurrentProject() project: Project, @Query() query: FindRecordableItemsQueryDto) {
+    return this.progressService.findRecordableItems(project.id, query);
   }
 
   @Get('filter-options')

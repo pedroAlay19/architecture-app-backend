@@ -310,4 +310,30 @@ describe('Progress routes', () => {
       .set('Authorization', 'Bearer ' + ownerToken)
       .expect(404);
   });
+
+  it('lists recordable budget items with the remaining quantity computed by the backend', async () => {
+    categoryRepository.find.mockResolvedValue([
+      { id: 'category-id', name: 'Obra civil', items: [budgetItem] },
+    ]);
+    const sumsQuery = {
+      innerJoin: jest.fn().mockReturnThis(),
+      select: jest.fn().mockReturnThis(),
+      addSelect: jest.fn().mockReturnThis(),
+      where: jest.fn().mockReturnThis(),
+      andWhere: jest.fn().mockReturnThis(),
+      groupBy: jest.fn().mockReturnThis(),
+      getRawMany: jest.fn().mockResolvedValue([{ budgetItemId, quantity: '12.5' }]),
+    };
+    progressRepository.createQueryBuilder.mockReturnValue(sumsQuery);
+
+    const response = await request(server).get(projectUrl + '/budget-items')
+      .set('Authorization', 'Bearer ' + ownerToken)
+      .query({ budgetItemId, excludeProgressId: progressId })
+      .expect(200);
+
+    expect(response.body.data).toEqual([
+      { id: budgetItemId, code: '01', description: 'Excavación', unit: 'M3', remainingQuantity: -2.5 },
+    ]);
+    expect(sumsQuery.andWhere).toHaveBeenCalledWith('entry.id != :excludeProgressId', { excludeProgressId: progressId });
+  });
 });
