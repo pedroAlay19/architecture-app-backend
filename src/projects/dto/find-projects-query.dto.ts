@@ -19,7 +19,7 @@ export class FindProjectsQueryDto extends OptionalPaginationQueryDto {
   active?: (typeof PROJECT_ACTIVITY_VALUES)[number];
 
   @IsOptional()
-  @Transform(({ value }: { value: unknown }) => typeof value === 'string' ? value.trim() : value)
+  @Transform(({ value }: { value: unknown }) => (typeof value === 'string' ? value.trim() : value))
   @IsString()
   search?: string;
 

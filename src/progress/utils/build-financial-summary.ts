@@ -17,10 +17,9 @@ export function buildFinancialSummary(budget: BudgetTree, quantities: QuantityBy
 }
 
 function toFinancialCategory(category: BudgetTreeCategory, quantities: QuantityByItem): FinancialCategory {
-  const executedAmount = round2(category.items.reduce(
-    (total, item) => total + itemTotal(quantities.get(item.id) ?? 0, item.unitPrice),
-    0,
-  ));
+  const executedAmount = round2(
+    category.items.reduce((total, item) => total + itemTotal(quantities.get(item.id) ?? 0, item.unitPrice), 0),
+  );
   return {
     id: category.id,
     name: category.name,

@@ -46,11 +46,15 @@ export class AddProgressPhotosUseCase {
     if (existing + files.length > MAX_PHOTOS_PER_ENTRY) {
       throw new BadRequestException(MESSAGES.RULES.TOO_MANY_PROGRESS_PHOTOS(MAX_PHOTOS_PER_ENTRY));
     }
-    return manager.save(files.map((file, index) => manager.create(ProgressPhoto, {
-      progressEntry: { id: progressId },
-      fileName: fileNames[index],
-      mimeType: file.mimetype,
-      size: file.size,
-    })));
+    return manager.save(
+      files.map((file, index) =>
+        manager.create(ProgressPhoto, {
+          progressEntry: { id: progressId },
+          fileName: fileNames[index],
+          mimeType: file.mimetype,
+          size: file.size,
+        }),
+      ),
+    );
   }
 }

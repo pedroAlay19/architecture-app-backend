@@ -1,10 +1,4 @@
-import {
-  CallHandler,
-  ExecutionContext,
-  Injectable,
-  NestInterceptor,
-  StreamableFile,
-} from '@nestjs/common';
+import { CallHandler, ExecutionContext, Injectable, NestInterceptor, StreamableFile } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
 import type { Response } from 'express';
 import { map, Observable } from 'rxjs';
@@ -15,9 +9,7 @@ import type { PaginatedResult } from '../interfaces/paginated-result.interface';
 
 const METADATA_KEYS = ['total', 'page', 'limit', 'totalPages'] as const;
 
-const isPaginatedResult = (
-  value: unknown,
-): value is PaginatedResult<unknown> => {
+const isPaginatedResult = (value: unknown): value is PaginatedResult<unknown> => {
   if (typeof value !== 'object' || value === null) return false;
 
   const { data, metadata } = value as Record<string, unknown>;
@@ -29,24 +21,17 @@ const isPaginatedResult = (
 };
 
 @Injectable()
-export class ResponseInterceptor
-  implements NestInterceptor<unknown, ApiResponse<unknown>>
-{
+export class ResponseInterceptor implements NestInterceptor<unknown, ApiResponse<unknown>> {
   constructor(private readonly reflector: Reflector) {}
 
-  intercept(
-    context: ExecutionContext,
-    next: CallHandler,
-  ): Observable<ApiResponse<unknown>> {
+  intercept(context: ExecutionContext, next: CallHandler): Observable<ApiResponse<unknown>> {
     if (context.getType() !== 'http') {
       return next.handle();
     }
 
     const message =
-      this.reflector.getAllAndOverride<string>(RESPONSE_MESSAGE_KEY, [
-        context.getHandler(),
-        context.getClass(),
-      ]) ?? MESSAGES.COMMON.SUCCESS;
+      this.reflector.getAllAndOverride<string>(RESPONSE_MESSAGE_KEY, [context.getHandler(), context.getClass()]) ??
+      MESSAGES.COMMON.SUCCESS;
 
     const response = context.switchToHttp().getResponse<Response>();
 

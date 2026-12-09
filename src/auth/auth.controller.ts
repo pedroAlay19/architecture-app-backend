@@ -4,7 +4,6 @@ import { CreateUserDto, LoginUserDto } from './dto';
 import { ResponseMessage } from '../common/decorators/response-message.decorator';
 import { MESSAGES } from '../common/constants/messages.constants';
 
-
 @Controller('auth')
 export class AuthController {
   constructor(private readonly authService: AuthService) {}

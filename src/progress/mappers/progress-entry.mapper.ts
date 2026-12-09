@@ -17,9 +17,7 @@ export function toProgressEntryResponse(projectId: string, entry: ProgressEntry)
       fullName: entry.recordedBy.fullName,
     },
     quantity: entry.quantity,
-    recordedAt: entry.recordedAt instanceof Date
-      ? entry.recordedAt.toISOString()
-      : String(entry.recordedAt),
+    recordedAt: entry.recordedAt instanceof Date ? entry.recordedAt.toISOString() : String(entry.recordedAt),
     notes: entry.notes,
     latitude: entry.latitude,
     longitude: entry.longitude,

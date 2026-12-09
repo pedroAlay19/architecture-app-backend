@@ -21,13 +21,21 @@ import { buildProjectOverviews } from './utils/build-project-overviews';
 import type { AssignedProject } from './interfaces/assigned-project.interface';
 
 const ASSIGNED_PROJECT_FIELDS = {
-  id: true, name: true, location: true, client: true, startDate: true, durationDays: true,
-  estimatedEndDate: true, status: true, isActive: true, createdAt: true, updatedAt: true,
+  id: true,
+  name: true,
+  location: true,
+  client: true,
+  startDate: true,
+  durationDays: true,
+  estimatedEndDate: true,
+  status: true,
+  isActive: true,
+  createdAt: true,
+  updatedAt: true,
 } as const;
 
 @Injectable()
 export class ProjectsService {
-  
   constructor(
     @InjectRepository(Project)
     private readonly projectRepository: Repository<Project>,
@@ -68,7 +76,6 @@ export class ProjectsService {
     }
   }
 
-  
   private async findOwnedById(id: string, contractor: User): Promise<Project | null> {
     const existing = await this.projectRepository.findOne({
       where: { id },
@@ -92,7 +99,10 @@ export class ProjectsService {
 
     const { page, limit, skip } = pagination;
     const [data, total] = await this.projectRepository.findAndCount({
-      where, order, skip, take: limit,
+      where,
+      order,
+      skip,
+      take: limit,
     });
     return { data, metadata: buildPagination(total, page, limit) };
   }
@@ -106,9 +116,7 @@ export class ProjectsService {
   }
 
   async update(project: Project, updateProjectDto: UpdateProjectDto) {
-    const changes = Object.fromEntries(
-      Object.entries(updateProjectDto).filter(([, value]) => value !== undefined),
-    );
+    const changes = Object.fromEntries(Object.entries(updateProjectDto).filter(([, value]) => value !== undefined));
     return this.projectRepository.manager.transaction(async (manager) => {
       const activeProject = await manager.findOne(Project, {
         where: { id: project.id, isActive: true },
@@ -118,7 +126,8 @@ export class ProjectsService {
 
       Object.assign(activeProject, changes);
       activeProject.estimatedEndDate = this.calculateEstimatedEndDate(
-        activeProject.startDate, activeProject.durationDays,
+        activeProject.startDate,
+        activeProject.durationDays,
       );
       return manager.save(activeProject);
     });
@@ -126,12 +135,9 @@ export class ProjectsService {
 
   async remove(id: string, contractor: User) {
     const ownedProject = { id, contractor: { id: contractor.id } };
-    const result = await this.projectRepository.update(
-      { ...ownedProject, isActive: true },
-      { isActive: false },
-    );
+    const result = await this.projectRepository.update({ ...ownedProject, isActive: true }, { isActive: false });
     if (result.affected) return;
-    if (!await this.projectRepository.existsBy(ownedProject)) {
+    if (!(await this.projectRepository.existsBy(ownedProject))) {
       throw new NotFoundException(MESSAGES.COMMON.NOT_FOUND);
     }
   }
@@ -157,7 +163,7 @@ export class ProjectsService {
     ]);
     return buildProjectOverviews(projects, { planned, executedByItem, lastProgressByProject });
   }
-  
+
   private calculateEstimatedEndDate(startDate: string, durationDays: number): string {
     const date = new Date(`${startDate.slice(0, 10)}T00:00:00Z`);
     date.setUTCDate(date.getUTCDate() + durationDays);

@@ -17,14 +17,10 @@ export class VoidProgressEntryUseCase {
     return this.dataSource.transaction(async (manager: EntityManager) => {
       await this.projectAccessLookup.assertActiveForUpdate(projectId, manager);
       const projectEntry = { id: progressId, project: { id: projectId } };
-      const result = await manager.update(
-        ProgressEntry,
-        { ...projectEntry, isActive: true },
-        { isActive: false },
-      );
+      const result = await manager.update(ProgressEntry, { ...projectEntry, isActive: true }, { isActive: false });
       if (result.affected) return;
       // Repetir la anulación responde bien; un avance que no existe en la obra es 404.
-      if (!await manager.exists(ProgressEntry, { where: projectEntry })) {
+      if (!(await manager.exists(ProgressEntry, { where: projectEntry }))) {
         throw new NotFoundException(MESSAGES.COMMON.NOT_FOUND);
       }
     });

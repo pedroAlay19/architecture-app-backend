@@ -39,14 +39,8 @@ export class BudgetLookup {
     });
   }
 
-  findItemForProject(
-    projectId: string,
-    budgetItemId: string,
-    manager?: EntityManager,
-  ): Promise<BudgetItem | null> {
-    const repository = manager
-      ? manager.getRepository(BudgetItem)
-      : this.budgetItemRepository;
+  findItemForProject(projectId: string, budgetItemId: string, manager?: EntityManager): Promise<BudgetItem | null> {
+    const repository = manager ? manager.getRepository(BudgetItem) : this.budgetItemRepository;
     return repository.findOne({
       where: { id: budgetItemId, category: { project: { id: projectId } } },
       relations: { category: true },
@@ -55,7 +49,8 @@ export class BudgetLookup {
 
   // Rubros de todas las obras activas del arquitecto en una sola consulta.
   async findPlannedItemsByArchitect(architectId: string): Promise<PlannedItem[]> {
-    const rows = await this.budgetItemRepository.createQueryBuilder('item')
+    const rows = await this.budgetItemRepository
+      .createQueryBuilder('item')
       .innerJoin('item.category', 'category')
       .innerJoin('category.project', 'project')
       .innerJoin('project.contractor', 'contractor')

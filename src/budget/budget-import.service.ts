@@ -43,8 +43,7 @@ export class BudgetImportService {
 
     for (let r = 2; r <= lastRow; r++) {
       const row = sheet.getRow(r);
-      const get = (field: Field): unknown =>
-        columns[field] ? readCell(row.getCell(columns[field]!)) : undefined;
+      const get = (field: Field): unknown => (columns[field] ? readCell(row.getCell(columns[field]!)) : undefined);
 
       if (DATA_FIELDS.every((f) => toText(get(f)) === '')) continue;
 
@@ -57,12 +56,9 @@ export class BudgetImportService {
       const rowErrors: string[] = [];
       if (!categoryName) rowErrors.push('CATEGORIA vacía');
       if (description.length < 2) rowErrors.push('DESCRIPCION vacía');
-      if (!UNITS.includes(unit as Unit))
-        rowErrors.push(`UNIDAD "${unit}" no válida (usa: ${UNITS.join(', ')})`);
-      if (quantity === null || quantity <= 0)
-        rowErrors.push('CANTIDAD debe ser un número mayor que 0');
-      if (unitPrice === null || unitPrice < 0)
-        rowErrors.push('PRECIO_UNITARIO debe ser un número mayor o igual a 0');
+      if (!UNITS.includes(unit as Unit)) rowErrors.push(`UNIDAD "${unit}" no válida (usa: ${UNITS.join(', ')})`);
+      if (quantity === null || quantity <= 0) rowErrors.push('CANTIDAD debe ser un número mayor que 0');
+      if (unitPrice === null || unitPrice < 0) rowErrors.push('PRECIO_UNITARIO debe ser un número mayor o igual a 0');
 
       if (rowErrors.length) {
         errors.push(`Fila ${r}: ${rowErrors.join('; ')}`);
@@ -109,8 +105,7 @@ export class BudgetImportService {
 
     if (errors.length) {
       const shown = errors.slice(0, MAX_ERRORS);
-      if (errors.length > MAX_ERRORS)
-        shown.push(`...y ${errors.length - MAX_ERRORS} errores más`);
+      if (errors.length > MAX_ERRORS) shown.push(`...y ${errors.length - MAX_ERRORS} errores más`);
       throw new BadRequestException(shown);
     }
 
@@ -143,9 +138,7 @@ export class BudgetImportService {
       if (match) columns[match.field] = colNumber;
     });
 
-    const missing = COLUMNS
-        .filter((c) => c.required && !columns[c.field])
-        .map((c) => c.label);
+    const missing = COLUMNS.filter((c) => c.required && !columns[c.field]).map((c) => c.label);
     if (missing.length) {
       throw new BadRequestException(MESSAGES.RULES.MISSING_COLUMNS(missing));
     }

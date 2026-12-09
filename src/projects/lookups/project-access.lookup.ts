@@ -13,11 +13,7 @@ export class ProjectAccessLookup {
     private readonly projectRepository: Repository<Project>,
   ) {}
 
-  findActiveAccessibleProject(
-    projectId: string,
-    userId: string,
-    asResident = false,
-  ): Promise<Project | null> {
+  findActiveAccessibleProject(projectId: string, userId: string, asResident = false): Promise<Project | null> {
     const owned = { id: projectId, contractor: { id: userId }, isActive: true };
     if (!asResident) return this.projectRepository.findOne({ where: owned });
 

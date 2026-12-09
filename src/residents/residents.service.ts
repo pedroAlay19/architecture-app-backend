@@ -40,8 +40,10 @@ export class ResidentsService {
   // Mismo alcance que el directorio: residentes creados por el arquitecto o asignados a sus obras activas.
   async findOne(architectId: string, residentId: string): Promise<ResidentContactResponse> {
     const resident = await this.userLookup.findActiveResident(residentId);
-    const visible = resident && (resident.createdBy?.id === architectId
-      || await this.projectResidentLookup.isResidentOfArchitect(residentId, architectId));
+    const visible =
+      resident &&
+      (resident.createdBy?.id === architectId ||
+        (await this.projectResidentLookup.isResidentOfArchitect(residentId, architectId)));
     if (!resident || !visible) throw new NotFoundException(MESSAGES.COMMON.NOT_FOUND);
     return toResidentContactResponse(resident);
   }

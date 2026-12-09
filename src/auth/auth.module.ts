@@ -13,7 +13,7 @@ import { UserLookup } from './lookups/user.lookup';
   imports: [
     ConfigModule,
     TypeOrmModule.forFeature([User]),
-    PassportModule.register({defaultStrategy: 'jwt'}),
+    PassportModule.register({ defaultStrategy: 'jwt' }),
     JwtModule.registerAsync({
       imports: [ConfigModule],
       inject: [ConfigService],
@@ -22,13 +22,13 @@ import { UserLookup } from './lookups/user.lookup';
           secret: configService.get('JWT_SECRET'),
           signOptions: {
             expiresIn: '2h',
-          }
-        }
-      }
-    })
+          },
+        };
+      },
+    }),
   ],
   controllers: [AuthController],
   providers: [AuthService, JwtStrategy, UserLookup],
-  exports: [JwtStrategy, PassportModule, JwtModule, AuthService, UserLookup]
+  exports: [JwtStrategy, PassportModule, JwtModule, AuthService, UserLookup],
 })
 export class AuthModule {}

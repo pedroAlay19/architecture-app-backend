@@ -50,7 +50,11 @@ export class ProgressService {
     projectId: string,
     query: FindProgressQueryDto,
   ): Promise<ProgressEntryResponse[] | PaginatedResult<ProgressEntryResponse>> {
-    const options = { where: buildProgressFilters(projectId, query), relations: PROGRESS_ENTRY_RELATIONS, order: ENTRY_LIST_ORDER };
+    const options = {
+      where: buildProgressFilters(projectId, query),
+      relations: PROGRESS_ENTRY_RELATIONS,
+      order: ENTRY_LIST_ORDER,
+    };
     const toResponse = (entry: ProgressEntry) => toProgressEntryResponse(projectId, entry);
 
     if (!query.pagination) return (await this.progressRepository.find(options)).map(toResponse);
@@ -107,8 +111,9 @@ export class ProgressService {
     const categories = await this.budgetLookup.findCategoryNames(projectId);
     const options: ProgressFilterOptionsResponse = {
       categories: categories.map(({ id, name }) => ({ id, name })),
-      budgetItems: categories.flatMap((category) => category.items.map(({ id, description }) =>
-        ({ id, categoryId: category.id, description }))),
+      budgetItems: categories.flatMap((category) =>
+        category.items.map(({ id, description }) => ({ id, categoryId: category.id, description })),
+      ),
     };
     if (!user.roles.includes(ValidRoles.architect)) return options;
 
@@ -129,7 +134,8 @@ export class ProgressService {
   }
 
   private findAuthors(projectId: string): Promise<AuthorRow[]> {
-    return this.progressRepository.createQueryBuilder('entry')
+    return this.progressRepository
+      .createQueryBuilder('entry')
       .innerJoin('entry.project', 'project')
       .innerJoin('entry.recordedBy', 'author')
       .select('author.id', 'id')

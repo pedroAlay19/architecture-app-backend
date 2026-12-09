@@ -21,22 +21,14 @@ export class RegisterProgressEntryUseCase {
     private readonly progressEntryLookup: ProgressEntryLookup,
   ) {}
 
-  async execute(
-    projectId: string,
-    recordedBy: User,
-    dto: CreateProgressEntryDto,
-  ): Promise<ProgressEntryResponse> {
+  async execute(projectId: string, recordedBy: User, dto: CreateProgressEntryDto): Promise<ProgressEntryResponse> {
     const recordedAt = new Date(dto.recordedAt);
 
     return this.dataSource.transaction(async (manager: EntityManager) => {
       const project = await this.projectAccessLookup.assertActiveForUpdate(projectId, manager);
       validateRecordedAt(recordedAt, project.startDate);
 
-      const budgetItem = await this.budgetLookup.findItemForProject(
-        projectId,
-        dto.budgetItemId,
-        manager,
-      );
+      const budgetItem = await this.budgetLookup.findItemForProject(projectId, dto.budgetItemId, manager);
       if (!budgetItem) {
         throw new NotFoundException(MESSAGES.RULES.BUDGET_ITEM_NOT_FOUND);
       }

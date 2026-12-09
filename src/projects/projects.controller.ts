@@ -30,30 +30,21 @@ export class ProjectsController {
   @Post()
   @Auth(ValidRoles.architect)
   @ResponseMessage(MESSAGES.COMMON.CREATED)
-  create(
-    @Body() createProjectDto: CreateProjectDto,
-    @GetUser() contractor: User
-  ) {
+  create(@Body() createProjectDto: CreateProjectDto, @GetUser() contractor: User) {
     return this.projectsService.create(createProjectDto, contractor);
   }
 
   @Get()
   @Auth(ValidRoles.architect)
   @ResponseMessage(MESSAGES.COMMON.FOUND)
-  findAll(
-    @GetUser() contractor: User,
-    @Query() query: FindProjectsQueryDto,
-  ) {
+  findAll(@GetUser() contractor: User, @Query() query: FindProjectsQueryDto) {
     return this.projectsService.findAll(contractor, query);
   }
 
   @Get('sync')
   @Auth(ValidRoles.architect)
   @ResponseMessage(MESSAGES.COMMON.FOUND)
-  syncList(
-    @GetUser() contractor: User,
-    @Query() query: SyncProjectsQueryDto,
-  ) {
+  syncList(@GetUser() contractor: User, @Query() query: SyncProjectsQueryDto) {
     return this.projectSyncService.syncList(contractor.id, query.since);
   }
 
@@ -82,21 +73,14 @@ export class ProjectsController {
   @Patch(':projectId')
   @ProjectAuth(ValidRoles.architect)
   @ResponseMessage(MESSAGES.COMMON.UPDATED)
-  update(
-    @CurrentProject() project: Project,
-    @Body() updateProjectDto: UpdateProjectDto,
-  ) {
+  update(@CurrentProject() project: Project, @Body() updateProjectDto: UpdateProjectDto) {
     return this.projectsService.update(project, updateProjectDto);
   }
 
   @Put(':projectId/resident')
   @ProjectAuth(ValidRoles.architect)
   @ResponseMessage(MESSAGES.COMMON.UPDATED)
-  assignResident(
-    @CurrentProject() project: Project,
-    @GetUser() architect: User,
-    @Body() dto: AssignResidentDto,
-  ) {
+  assignResident(@CurrentProject() project: Project, @GetUser() architect: User, @Body() dto: AssignResidentDto) {
     return this.assignProjectResident.execute(project.id, architect.id, dto);
   }
 
@@ -112,10 +96,7 @@ export class ProjectsController {
   @Delete(':projectId')
   @Auth(ValidRoles.architect)
   @ResponseMessage(MESSAGES.COMMON.DEACTIVATED)
-  remove(
-    @Param('projectId', ParseUUIDPipe) projectId: string,
-    @GetUser() contractor: User,
-  ) {
+  remove(@Param('projectId', ParseUUIDPipe) projectId: string, @GetUser() contractor: User) {
     return this.projectsService.remove(projectId, contractor);
   }
 }

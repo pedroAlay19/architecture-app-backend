@@ -1,5 +1,5 @@
 export interface JwtPayload {
-    id: string;
+  id: string;
 
-    // TODO: Agregar lo que se requiera mas despues
+  // TODO: Agregar lo que se requiera mas despues
 }

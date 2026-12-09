@@ -6,6 +6,5 @@ const XLSX_MIME = /^application\/vnd\.openxmlformats-officedocument\.spreadsheet
 export const xlsxFilePipe = () =>
   new ParseFilePipe({
     validators: [new FileTypeValidator({ fileType: XLSX_MIME })],
-    exceptionFactory: () =>
-      new BadRequestException(MESSAGES.RULES.XLSX_REQUIRED),
+    exceptionFactory: () => new BadRequestException(MESSAGES.RULES.XLSX_REQUIRED),
   });

@@ -18,12 +18,7 @@ import { UpdateProgressEntryUseCase } from './use-cases/update-progress-entry.us
 import { VoidProgressEntryUseCase } from './use-cases/void-progress-entry.use-case';
 
 @Module({
-  imports: [
-    AuthModule,
-    ProjectAccessModule,
-    BudgetModule,
-    TypeOrmModule.forFeature([ProgressEntry, ProgressPhoto]),
-  ],
+  imports: [AuthModule, ProjectAccessModule, BudgetModule, TypeOrmModule.forFeature([ProgressEntry, ProgressPhoto])],
   controllers: [ProgressController],
   providers: [
     ProgressService,

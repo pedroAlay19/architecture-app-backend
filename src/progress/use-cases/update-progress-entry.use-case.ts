@@ -20,11 +20,7 @@ export class UpdateProgressEntryUseCase {
     private readonly progressEntryLookup: ProgressEntryLookup,
   ) {}
 
-  async execute(
-    projectId: string,
-    progressId: string,
-    dto: UpdateProgressEntryDto,
-  ): Promise<ProgressEntryResponse> {
+  async execute(projectId: string, progressId: string, dto: UpdateProgressEntryDto): Promise<ProgressEntryResponse> {
     validateLocationCoordinates(dto.latitude, dto.longitude);
     const changes = toProgressChanges(dto);
 

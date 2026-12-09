@@ -7,10 +7,7 @@ import type { FindProgressQueryDto } from '../dto/find-progress-query.dto';
 import type { ProgressEntry } from '../entities/progress-entry.entity';
 import { startOfNextProjectDay, startOfProjectDay } from './project-day-bounds';
 
-export function buildProgressFilters(
-  projectId: string,
-  query: FindProgressQueryDto,
-): FindOptionsWhere<ProgressEntry> {
+export function buildProgressFilters(projectId: string, query: FindProgressQueryDto): FindOptionsWhere<ProgressEntry> {
   const where: FindOptionsWhere<ProgressEntry> = { project: { id: projectId }, isActive: true };
   const budgetItem = budgetItemFilter(query);
   if (budgetItem) where.budgetItem = budgetItem;

@@ -15,11 +15,4 @@ export const COLUMNS = [
 
 export type Field = (typeof COLUMNS)[number]['field'];
 
-export const DATA_FIELDS: Field[] = [
-  'category',
-  'code',
-  'description',
-  'unit',
-  'quantity',
-  'unitPrice',
-];
+export const DATA_FIELDS: Field[] = ['category', 'code', 'description', 'unit', 'quantity', 'unitPrice'];

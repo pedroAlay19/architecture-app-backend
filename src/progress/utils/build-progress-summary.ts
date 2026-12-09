@@ -21,10 +21,7 @@ export function buildProgressSummary(
   };
 }
 
-function toCategorySummary(
-  category: BudgetTreeCategory,
-  executedByItem: Map<string, number>,
-): ProgressSummaryCategory {
+function toCategorySummary(category: BudgetTreeCategory, executedByItem: Map<string, number>): ProgressSummaryCategory {
   const items = category.items.map((item) => toItemSummary(item, executedByItem.get(item.id) ?? 0));
   return { id: category.id, name: category.name, progressPercent: averageProgress(items), items };
 }

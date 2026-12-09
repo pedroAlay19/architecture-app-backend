@@ -12,11 +12,7 @@ import { CreateBudgetUseCase } from './use-cases/create-budget.use-case';
 import { PreviewBudgetImportUseCase } from './use-cases/preview-budget-import.use-case';
 
 @Module({
-  imports: [
-    AuthModule,
-    ProjectAccessModule,
-    TypeOrmModule.forFeature([BudgetCategory, BudgetItem]),
-  ],
+  imports: [AuthModule, ProjectAccessModule, TypeOrmModule.forFeature([BudgetCategory, BudgetItem])],
   controllers: [BudgetController],
   providers: [BudgetService, BudgetImportService, BudgetLookup, PreviewBudgetImportUseCase, CreateBudgetUseCase],
   exports: [BudgetLookup],

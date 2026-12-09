@@ -11,9 +11,7 @@ export class AllExceptionsFilter implements ExceptionFilter {
 
   catch(exception: unknown, host: ArgumentsHost) {
     const response = host.switchToHttp().getResponse<Response>();
-    const status = exception instanceof HttpException
-      ? exception.getStatus()
-      : HttpStatus.INTERNAL_SERVER_ERROR;
+    const status = exception instanceof HttpException ? exception.getStatus() : HttpStatus.INTERNAL_SERVER_ERROR;
 
     if (status >= HttpStatus.INTERNAL_SERVER_ERROR) this.logException(exception);
 
@@ -22,9 +20,7 @@ export class AllExceptionsFilter implements ExceptionFilter {
   }
 
   private logException(exception: unknown) {
-    const detail = exception instanceof Error && exception.cause instanceof Error
-      ? exception.cause
-      : exception;
+    const detail = exception instanceof Error && exception.cause instanceof Error ? exception.cause : exception;
     if (detail instanceof Error) {
       this.logger.error(detail.message, detail.stack);
     } else {

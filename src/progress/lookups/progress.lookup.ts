@@ -88,7 +88,8 @@ export class ProgressLookup {
   }
 
   private activeEntries() {
-    return this.progressRepository.createQueryBuilder('entry')
+    return this.progressRepository
+      .createQueryBuilder('entry')
       .innerJoin('entry.project', 'project')
       .where('entry.isActive = true');
   }

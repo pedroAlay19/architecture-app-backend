@@ -1,4 +1,4 @@
-import { PaginationMetadata } from "./pagination-metadata.interface";
+import { PaginationMetadata } from './pagination-metadata.interface';
 
 export interface ApiResponse<T> {
   data: T;

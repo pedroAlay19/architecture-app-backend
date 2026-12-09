@@ -5,10 +5,10 @@ import { AllExceptionsFilter } from './filters/http-exception.filter.js';
 import { DtoValidationPipe } from './pipes/dto-validation.pipe.js';
 
 @Module({
-    providers: [
-        {provide: APP_INTERCEPTOR, useClass: ResponseInterceptor},
-        {provide: APP_FILTER, useClass: AllExceptionsFilter},
-        {provide: APP_PIPE, useClass: DtoValidationPipe}
-    ]
+  providers: [
+    { provide: APP_INTERCEPTOR, useClass: ResponseInterceptor },
+    { provide: APP_FILTER, useClass: AllExceptionsFilter },
+    { provide: APP_PIPE, useClass: DtoValidationPipe },
+  ],
 })
 export class CommonModule {}

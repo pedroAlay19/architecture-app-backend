@@ -12,19 +12,8 @@ import { AssignProjectResidentUseCase } from './use-cases/assign-project-residen
 import { RemoveProjectResidentUseCase } from './use-cases/remove-project-resident.use-case';
 
 @Module({
-  imports: [
-    TypeOrmModule.forFeature([Project]),
-    AuthModule,
-    ProjectAccessModule,
-    BudgetModule,
-    ProgressModule,
-  ],
+  imports: [TypeOrmModule.forFeature([Project]), AuthModule, ProjectAccessModule, BudgetModule, ProgressModule],
   controllers: [ProjectsController],
-  providers: [
-    ProjectsService,
-    ProjectSyncService,
-    AssignProjectResidentUseCase,
-    RemoveProjectResidentUseCase,
-  ],
+  providers: [ProjectsService, ProjectSyncService, AssignProjectResidentUseCase, RemoveProjectResidentUseCase],
 })
 export class ProjectsModule {}

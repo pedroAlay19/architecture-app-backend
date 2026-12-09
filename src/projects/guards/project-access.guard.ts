@@ -1,6 +1,4 @@
-import {
-  CanActivate, ExecutionContext, Injectable, NotFoundException, UnauthorizedException,
-} from '@nestjs/common';
+import { CanActivate, ExecutionContext, Injectable, NotFoundException, UnauthorizedException } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
 import { isUUID } from 'class-validator';
 
@@ -26,18 +24,14 @@ export class ProjectAccessGuard implements CanActivate {
     if (!isUUID(projectId)) throw new NotFoundException(MESSAGES.COMMON.NOT_FOUND);
 
     // El residente entra solo a la obra asignada y solo en rutas que lo permiten.
-    const routeRoles = this.reflector.getAllAndOverride<ValidRoles[] | undefined>(
-      META_ROLES,
-      [context.getHandler(), context.getClass()],
-    ) ?? [];
-    const asResident = routeRoles.includes(ValidRoles.resident)
-      && (user.roles ?? []).includes(ValidRoles.resident);
+    const routeRoles =
+      this.reflector.getAllAndOverride<ValidRoles[] | undefined>(META_ROLES, [
+        context.getHandler(),
+        context.getClass(),
+      ]) ?? [];
+    const asResident = routeRoles.includes(ValidRoles.resident) && (user.roles ?? []).includes(ValidRoles.resident);
 
-    const project = await this.projectAccessLookup.findActiveAccessibleProject(
-      projectId,
-      user.id,
-      asResident,
-    );
+    const project = await this.projectAccessLookup.findActiveAccessibleProject(projectId, user.id, asResident);
     if (!project) throw new NotFoundException(MESSAGES.COMMON.NOT_FOUND);
 
     request.project = project;

@@ -1,5 +1,16 @@
 import {
-  Body, Controller, Delete, Get, Header, Param, ParseUUIDPipe, Patch, Post, Query, UploadedFiles, UseInterceptors,
+  Body,
+  Controller,
+  Delete,
+  Get,
+  Header,
+  Param,
+  ParseUUIDPipe,
+  Patch,
+  Post,
+  Query,
+  UploadedFiles,
+  UseInterceptors,
 } from '@nestjs/common';
 import { FilesInterceptor } from '@nestjs/platform-express';
 
@@ -39,20 +50,13 @@ export class ProgressController {
 
   @Post()
   @ResponseMessage(MESSAGES.COMMON.CREATED)
-  create(
-    @CurrentProject() project: Project,
-    @GetUser() recordedBy: User,
-    @Body() dto: CreateProgressEntryDto,
-  ) {
+  create(@CurrentProject() project: Project, @GetUser() recordedBy: User, @Body() dto: CreateProgressEntryDto) {
     return this.registerProgressEntry.execute(project.id, recordedBy, dto);
   }
 
   @Get()
   @ResponseMessage(MESSAGES.COMMON.FOUND)
-  findAll(
-    @CurrentProject() project: Project,
-    @Query() query: FindProgressQueryDto,
-  ) {
+  findAll(@CurrentProject() project: Project, @Query() query: FindProgressQueryDto) {
     return this.progressService.findAll(project.id, query);
   }
 
@@ -84,10 +88,7 @@ export class ProgressController {
 
   @Get(':progressId')
   @ResponseMessage(MESSAGES.COMMON.FOUND)
-  findOne(
-    @CurrentProject() project: Project,
-    @Param('progressId', ParseUUIDPipe) progressId: string,
-  ) {
+  findOne(@CurrentProject() project: Project, @Param('progressId', ParseUUIDPipe) progressId: string) {
     return this.progressService.findOne(project.id, progressId);
   }
 
@@ -103,10 +104,7 @@ export class ProgressController {
 
   @Delete(':progressId')
   @ResponseMessage(MESSAGES.COMMON.DEACTIVATED)
-  deactivate(
-    @CurrentProject() project: Project,
-    @Param('progressId', ParseUUIDPipe) progressId: string,
-  ) {
+  deactivate(@CurrentProject() project: Project, @Param('progressId', ParseUUIDPipe) progressId: string) {
     return this.voidProgressEntry.execute(project.id, progressId);
   }
 
