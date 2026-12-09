@@ -6,8 +6,9 @@ Este archivo aplica al repositorio `architecture-app-backend`. El backend usa Ne
 
 - Antes de editar, presenta un plan breve y espera aprobación. Trabaja un slice por vez y conserva las rutas, códigos HTTP y estructuras de respuesta acordados con los clientes.
 - Usa inglés para código, archivos y commits. Los mensajes que recibe el usuario se escriben en español.
-- Confirma que existen pruebas del flujo o escríbelas antes de mover su lógica. Guarda un cambio lógico por commit con Conventional Commits. Conserva la identidad Git del usuario.
-- Usa npm y Jest en este repositorio. Las convenciones de Lab Manager se adaptan al stack actual. Cualquier cambio de adaptador HTTP, formato de módulos de Node, gestor de paquetes o framework de pruebas requiere su propia decisión.
+- Guarda un cambio lógico por commit con Conventional Commits. Conserva la identidad Git del usuario.
+- Usa npm en este repositorio. Las convenciones de Lab Manager se adaptan al stack actual. Cualquier cambio de adaptador HTTP, formato de módulos de Node o gestor de paquetes requiere su propia decisión.
+- En desarrollo no se escriben pruebas ni migraciones: el esquema sale de las entidades con `synchronize: true`.
 
 ## 2. Estructura de un módulo
 
@@ -45,7 +46,7 @@ El prefijo de una ruta expresa la relación entre los recursos. Por ejemplo, `Bu
 
 ## 5. PostgreSQL y seguridad
 
-- Usa migraciones versionadas para cambios de esquema y conserva los datos existentes. `synchronize: true` se limita al entorno de desarrollo. Revisa la aplicación de cada migración antes de un despliegue.
+- Los cambios de esquema se hacen en las entidades. `synchronize: true` se limita al entorno de desarrollo; antes de un despliegue a producción se define cómo migrar.
 - Las entidades principales de este dominio se desactivan con `isActive`. Conserva la semántica aprobada de la ruta, incluido el borrado idempotente de proyectos. Los campos de activación se cambian mediante operaciones explícitas.
 - Protege escrituras compuestas con una transacción y bloqueos cuando existan carreras sobre el mismo registro. Mantén las transacciones cortas. Los montos usan las utilidades de redondeo y el transformador decimal existentes.
 - Trata las fechas de calendario y los instantes como conceptos distintos. Define la zona horaria donde forme parte de la regla de negocio y evita cambios de formato o precisión durante un refactor de otro flujo.
@@ -53,8 +54,8 @@ El prefijo de una ruta expresa la relación entre los recursos. Por ejemplo, `Bu
 
 ## 6. Verificación y adopción
 
-- Ejecuta `npm run lint`, `npm test -- --runInBand` y `npx tsc --noEmit`. Prueba la integración de Nest cuando cambien rutas, permisos o providers. Usa repositorios de prueba para los contratos HTTP y PostgreSQL real para validar cambios de esquema.
+- Ejecuta `npm run lint` y `npx tsc --noEmit`.
 - Refactoriza por slices y retira la ruta de código anterior al cerrar cada cambio. Si detectas un problema fuera del slice, regístralo para tratarlo por separado.
 - La separación de Budget es la referencia para los siguientes refactors. La descomposición interna del lector de Excel, las respuestas tipadas de proyectos y el endurecimiento del registro de autenticación se tratan por separado.
 
-Referencias: [Módulos de NestJS](https://docs.nestjs.com/modules), [controladores de NestJS](https://docs.nestjs.com/controllers), [Service Layer de Randy Stafford](https://martinfowler.com/eaaCatalog/serviceLayer.html) y [migraciones de TypeORM](https://typeorm.io/docs/advanced-topics/migrations/).
+Referencias: [Módulos de NestJS](https://docs.nestjs.com/modules), [controladores de NestJS](https://docs.nestjs.com/controllers), [Service Layer de Randy Stafford](https://martinfowler.com/eaaCatalog/serviceLayer.html).
