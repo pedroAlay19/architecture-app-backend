@@ -9,6 +9,7 @@ import { CurrentProject } from "../projects/decorators/current-project.decorator
 import { ProjectAuth } from "../projects/decorators/project-auth.decorator";
 import { BudgetService } from "./budget.service";
 import { CreateBudgetDto } from "./dto/create-budget.dto";
+import { CreateBudgetUseCase } from './use-cases/create-budget.use-case';
 import { PreviewBudgetImportUseCase } from "./use-cases/preview-budget-import.use-case";
 import type { Project } from "../projects/entities/project.entity";
 
@@ -19,6 +20,7 @@ export class BudgetController {
   constructor(
     private readonly budgetService: BudgetService,
     private readonly previewBudgetImport: PreviewBudgetImportUseCase,
+    private readonly createBudget: CreateBudgetUseCase,
   ) {}
 
   @Get('items/:budgetItemId')
@@ -46,7 +48,7 @@ export class BudgetController {
   @ProjectAuth(ValidRoles.architect)
   @ResponseMessage(MESSAGES.COMMON.CREATED)
   create(@CurrentProject() project: Project, @Body() dto: CreateBudgetDto) {
-    return this.budgetService.createFromPreview(project.id, dto);
+    return this.createBudget.execute(project.id, dto);
   }
 
   @Delete()

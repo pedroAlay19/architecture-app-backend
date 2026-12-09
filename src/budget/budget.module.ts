@@ -8,6 +8,7 @@ import { AuthModule } from '../auth/auth.module';
 import { ProjectAccessModule } from '../projects/project-access.module';
 import { BudgetController } from './budget.controller';
 import { BudgetLookup } from './lookups/budget.lookup';
+import { CreateBudgetUseCase } from './use-cases/create-budget.use-case';
 import { PreviewBudgetImportUseCase } from './use-cases/preview-budget-import.use-case';
 
 @Module({
@@ -17,7 +18,7 @@ import { PreviewBudgetImportUseCase } from './use-cases/preview-budget-import.us
     TypeOrmModule.forFeature([BudgetCategory, BudgetItem]),
   ],
   controllers: [BudgetController],
-  providers: [BudgetService, BudgetImportService, BudgetLookup, PreviewBudgetImportUseCase],
+  providers: [BudgetService, BudgetImportService, BudgetLookup, PreviewBudgetImportUseCase, CreateBudgetUseCase],
   exports: [BudgetLookup],
 })
 export class BudgetModule {}
