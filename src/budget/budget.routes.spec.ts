@@ -16,6 +16,7 @@ import { DtoValidationPipe } from '../common/pipes/dto-validation.pipe';
 import { Project } from '../projects/entities/project.entity';
 import { ProjectsModule } from '../projects/projects.module';
 import { BudgetCategory } from './entities/budget-category.entity';
+import { BudgetItem } from './entities/budget-item.entity';
 
 const ownerId = '50659893-4583-4018-8d59-3d913811e645';
 const otherUserId = '0464aec3-9563-4925-860c-5544c04de17c';
@@ -25,6 +26,7 @@ const jwtSecret = 'test-only-secret';
 
 const projectRepository = { findOne: jest.fn(), findAndCount: jest.fn(), find: jest.fn(), query: jest.fn() };
 const categoryRepository = { exists: jest.fn(), find: jest.fn(), delete: jest.fn() };
+const budgetItemRepository = { findOne: jest.fn() };
 const mockManager = { findOne: jest.fn(), count: jest.fn(), create: jest.fn(), save: jest.fn(), update: jest.fn() };
 const userRepository = {
   findOneBy: async ({ id }: { id: string }) => ({ id, isActive: true, roles: ['architect'] }),
@@ -34,6 +36,7 @@ const repositories = new Map<unknown, unknown>([
   [User, userRepository],
   [Project, projectRepository],
   [BudgetCategory, categoryRepository],
+  [BudgetItem, budgetItemRepository],
 ]);
 
 @Global()
@@ -230,5 +233,24 @@ describe('Project and budget routes', () => {
       where: expect.objectContaining({ id: residentId, createdBy: { id: ownerId } }),
     });
     expect(mockManager.update).toHaveBeenCalledWith(Project, { id: projectId }, { resident: { id: residentId } });
+  });
+
+  it('returns one budget item of the project without quantities or prices', async () => {
+    const budgetItemId = 'b0b22f0e-7f5c-4a3a-a3b2-0e6c2e5a7f11';
+    budgetItemRepository.findOne
+      .mockResolvedValueOnce({ id: budgetItemId, code: '01', description: 'Excavación', unit: 'M3' })
+      .mockResolvedValueOnce(null);
+
+    const response = await request(server).get(projectUrl + '/budget/items/' + budgetItemId)
+      .set('Authorization', 'Bearer ' + ownerToken)
+      .expect(200);
+    expect(response.body.data).toEqual({ id: budgetItemId, code: '01', description: 'Excavación', unit: 'M3' });
+    expect(budgetItemRepository.findOne).toHaveBeenCalledWith(expect.objectContaining({
+      where: { id: budgetItemId, category: { project: { id: projectId } } },
+    }));
+
+    await request(server).get(projectUrl + '/budget/items/' + budgetItemId)
+      .set('Authorization', 'Bearer ' + ownerToken)
+      .expect(404);
   });
 });

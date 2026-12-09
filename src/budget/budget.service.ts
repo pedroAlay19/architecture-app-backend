@@ -1,4 +1,4 @@
-import { BadRequestException, ConflictException, Injectable } from '@nestjs/common';
+import { BadRequestException, ConflictException, Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { BudgetCategory } from './entities/budget-category.entity';
 import { DataSource, Repository } from 'typeorm';
@@ -7,6 +7,8 @@ import { MAX_ITEMS } from './constants/budget-import.constants';
 import { MESSAGES } from '../common/constants/messages.constants';
 import { ProjectAccessLookup } from '../projects/lookups/project-access.lookup';
 import { toCategoryEntities } from './utils/budget.utils';
+import { BudgetItem } from './entities/budget-item.entity';
+import type { BudgetItemResponse } from './interfaces/budget-item-response.interface';
 
 // ON DELETE RESTRICT reports 23001; NO ACTION reports 23503.
 const REFERENCED_ROW_ERRORS = new Set(['23001', '23503']);
@@ -17,6 +19,8 @@ export class BudgetService {
   constructor(
     @InjectRepository(BudgetCategory)
     private readonly budgetCategoryRepository: Repository<BudgetCategory>,
+    @InjectRepository(BudgetItem)
+    private readonly budgetItemRepository: Repository<BudgetItem>,
 
     private readonly dataSource: DataSource,
     private readonly projectAccessLookup: ProjectAccessLookup,
@@ -24,6 +28,15 @@ export class BudgetService {
 
   async hasBudget(projectId: string): Promise<boolean> {
     return this.budgetCategoryRepository.exists({ where: { project: { id: projectId } } })
+  }
+
+  async findItem(projectId: string, budgetItemId: string): Promise<BudgetItemResponse> {
+    const item = await this.budgetItemRepository.findOne({
+      where: { id: budgetItemId, category: { project: { id: projectId } } },
+      select: { id: true, code: true, description: true, unit: true },
+    });
+    if (!item) throw new NotFoundException(MESSAGES.RULES.BUDGET_ITEM_NOT_FOUND);
+    return { id: item.id, code: item.code, description: item.description, unit: item.unit };
   }
 
   async createFromPreview(projectId: string, dto: CreateBudgetDto) {

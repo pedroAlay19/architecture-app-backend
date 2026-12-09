@@ -1,4 +1,4 @@
-import { Body, Controller, Delete, Post, UploadedFile, UseInterceptors } from "@nestjs/common";
+import { Body, Controller, Delete, Get, Param, ParseUUIDPipe, Post, UploadedFile, UseInterceptors } from "@nestjs/common";
 import { FileInterceptor } from "@nestjs/platform-express";
 
 import { ValidRoles } from "../auth/interfaces/valid-roles";
@@ -15,14 +15,24 @@ import type { Project } from "../projects/entities/project.entity";
 const MAX_XLSX_FILE_SIZE = 5 * 1024 * 1024;
 
 @Controller('projects/:projectId/budget')
-@ProjectAuth(ValidRoles.architect)
 export class BudgetController {
   constructor(
     private readonly budgetService: BudgetService,
     private readonly previewBudgetImport: PreviewBudgetImportUseCase,
   ) {}
 
+  @Get('items/:budgetItemId')
+  @ProjectAuth(ValidRoles.architect, ValidRoles.resident)
+  @ResponseMessage(MESSAGES.COMMON.FOUND)
+  findItem(
+    @CurrentProject() project: Project,
+    @Param('budgetItemId', ParseUUIDPipe) budgetItemId: string,
+  ) {
+    return this.budgetService.findItem(project.id, budgetItemId);
+  }
+
   @Post('preview')
+  @ProjectAuth(ValidRoles.architect)
   @ResponseMessage(MESSAGES.COMMON.FOUND)
   @UseInterceptors(FileInterceptor('file', { limits: { fileSize: MAX_XLSX_FILE_SIZE } }))
   preview(
@@ -33,12 +43,14 @@ export class BudgetController {
   }
 
   @Post()
+  @ProjectAuth(ValidRoles.architect)
   @ResponseMessage(MESSAGES.COMMON.CREATED)
   create(@CurrentProject() project: Project, @Body() dto: CreateBudgetDto) {
     return this.budgetService.createFromPreview(project.id, dto);
   }
 
   @Delete()
+  @ProjectAuth(ValidRoles.architect)
   @ResponseMessage(MESSAGES.COMMON.DELETED)
   remove(@CurrentProject() project: Project) {
     return this.budgetService.deleteByProject(project.id);
