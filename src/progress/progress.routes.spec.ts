@@ -27,7 +27,7 @@ const budgetItemId = 'b0b22f0e-7f5c-4a3a-a3b2-0e6c2e5a7f11';
 const projectUrl = '/api/projects/' + projectId + '/progress';
 
 const projectRepository = { findOne: jest.fn() };
-const progressRepository = { find: jest.fn(), findAndCount: jest.fn(), createQueryBuilder: jest.fn() };
+const progressRepository = { find: jest.fn(), findOne: jest.fn(), findAndCount: jest.fn(), createQueryBuilder: jest.fn() };
 const categoryRepository = { find: jest.fn() };
 const budgetItemRepository = { findOne: jest.fn() };
 const mockManager = {
@@ -293,5 +293,21 @@ describe('Progress routes', () => {
 
     expect(options).toEqual({ categories: [], budgetItems: [] });
     expect(progressRepository.createQueryBuilder).not.toHaveBeenCalled();
+  });
+
+  it('returns one active progress entry of the project', async () => {
+    progressRepository.findOne.mockResolvedValueOnce(entry).mockResolvedValueOnce(null);
+
+    const response = await request(server).get(projectUrl + '/' + progressId)
+      .set('Authorization', 'Bearer ' + ownerToken)
+      .expect(200);
+    expect(response.body.data).toMatchObject({ id: progressId, budgetItem: { id: budgetItemId }, quantity: 2 });
+    expect(progressRepository.findOne).toHaveBeenCalledWith(expect.objectContaining({
+      where: { id: progressId, project: { id: projectId }, isActive: true },
+    }));
+
+    await request(server).get(projectUrl + '/' + progressId)
+      .set('Authorization', 'Bearer ' + ownerToken)
+      .expect(404);
   });
 });

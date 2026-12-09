@@ -12,6 +12,7 @@ import type { Project } from '../projects/entities/project.entity';
 import { CreateProgressEntryDto } from './dto/create-progress-entry.dto';
 import { FindProgressQueryDto } from './dto/find-progress-query.dto';
 import { UpdateProgressEntryDto } from './dto/update-progress-entry.dto';
+import { ProgressService } from './progress.service';
 import { GetFinancialSummaryUseCase } from './use-cases/get-financial-summary.use-case';
 import { GetProgressFilterOptionsUseCase } from './use-cases/get-progress-filter-options.use-case';
 import { GetProgressSummaryUseCase } from './use-cases/get-progress-summary.use-case';
@@ -24,6 +25,7 @@ import { VoidProgressEntryUseCase } from './use-cases/void-progress-entry.use-ca
 @ProjectAuth(ValidRoles.architect, ValidRoles.resident)
 export class ProgressController {
   constructor(
+    private readonly progressService: ProgressService,
     private readonly listProgressEntries: ListProgressEntriesUseCase,
     private readonly getProgressSummary: GetProgressSummaryUseCase,
     private readonly getFinancialSummary: GetFinancialSummaryUseCase,
@@ -70,6 +72,15 @@ export class ProgressController {
   @ResponseMessage(MESSAGES.COMMON.FOUND)
   financialSummary(@CurrentProject() project: Project) {
     return this.getFinancialSummary.execute(project.id);
+  }
+
+  @Get(':progressId')
+  @ResponseMessage(MESSAGES.COMMON.FOUND)
+  findOne(
+    @CurrentProject() project: Project,
+    @Param('progressId', ParseUUIDPipe) progressId: string,
+  ) {
+    return this.progressService.findOne(project.id, progressId);
   }
 
   @Patch(':progressId')
