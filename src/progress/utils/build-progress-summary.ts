@@ -8,31 +8,17 @@ import type {
 } from '../interfaces/progress-summary.interface';
 import { averageCappedPercent, itemProgressPercent } from './progress-percent';
 
-export interface ExecutedQuantity {
-  budgetItemId: string;
-  quantity: number;
-}
-
 export function buildProgressSummary(
   project: Project,
   budget: BudgetTree,
-  executed: ExecutedQuantity[],
+  executedByItem: Map<string, number>,
 ): ProgressSummary {
-  const executedByItem = sumByItem(executed);
   const categories = budget.categories.map((category) => toCategorySummary(category, executedByItem));
 
   return {
     project: { name: project.name, location: project.location },
     categories,
   };
-}
-
-function sumByItem(executed: ExecutedQuantity[]): Map<string, number> {
-  const totals = new Map<string, number>();
-  for (const { budgetItemId, quantity } of executed) {
-    totals.set(budgetItemId, (totals.get(budgetItemId) ?? 0) + quantity);
-  }
-  return totals;
 }
 
 function toCategorySummary(

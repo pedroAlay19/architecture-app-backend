@@ -19,11 +19,9 @@ import { UpdateProgressEntryDto } from './dto/update-progress-entry.dto';
 import { MAX_PHOTO_SIZE_BYTES, MAX_PHOTOS_PER_ENTRY } from './constants/progress-photos.constants';
 import { progressPhotosPipe } from './pipes/progress-photos.pipe';
 import { ProgressService } from './progress.service';
-import { ProgressPhotosService } from './services/progress-photos.service';
-import { GetFinancialSummaryUseCase } from './use-cases/get-financial-summary.use-case';
-import { GetProgressSummaryUseCase } from './use-cases/get-progress-summary.use-case';
-import { ListProgressEntriesUseCase } from './use-cases/list-progress-entries.use-case';
+import { AddProgressPhotosUseCase } from './use-cases/add-progress-photos.use-case';
 import { RegisterProgressEntryUseCase } from './use-cases/register-progress-entry.use-case';
+import { RemoveProgressPhotoUseCase } from './use-cases/remove-progress-photo.use-case';
 import { UpdateProgressEntryUseCase } from './use-cases/update-progress-entry.use-case';
 import { VoidProgressEntryUseCase } from './use-cases/void-progress-entry.use-case';
 
@@ -32,13 +30,11 @@ import { VoidProgressEntryUseCase } from './use-cases/void-progress-entry.use-ca
 export class ProgressController {
   constructor(
     private readonly progressService: ProgressService,
-    private readonly progressPhotosService: ProgressPhotosService,
-    private readonly listProgressEntries: ListProgressEntriesUseCase,
-    private readonly getProgressSummary: GetProgressSummaryUseCase,
-    private readonly getFinancialSummary: GetFinancialSummaryUseCase,
     private readonly registerProgressEntry: RegisterProgressEntryUseCase,
     private readonly updateProgressEntry: UpdateProgressEntryUseCase,
     private readonly voidProgressEntry: VoidProgressEntryUseCase,
+    private readonly addProgressPhotos: AddProgressPhotosUseCase,
+    private readonly removeProgressPhoto: RemoveProgressPhotoUseCase,
   ) {}
 
   @Post()
@@ -57,7 +53,7 @@ export class ProgressController {
     @CurrentProject() project: Project,
     @Query() query: FindProgressQueryDto,
   ) {
-    return this.listProgressEntries.execute(project.id, query);
+    return this.progressService.findAll(project.id, query);
   }
 
   @Get('budget-items')
@@ -75,7 +71,7 @@ export class ProgressController {
   @Get('summary')
   @ResponseMessage(MESSAGES.COMMON.FOUND)
   summary(@CurrentProject() project: Project) {
-    return this.getProgressSummary.execute(project);
+    return this.progressService.getSummary(project);
   }
 
   // Solo el arquitecto: el residente no recibe precios.
@@ -83,7 +79,7 @@ export class ProgressController {
   @RoleProtected(ValidRoles.architect)
   @ResponseMessage(MESSAGES.COMMON.FOUND)
   financialSummary(@CurrentProject() project: Project) {
-    return this.getFinancialSummary.execute(project.id);
+    return this.progressService.getFinancialSummary(project.id);
   }
 
   @Get(':progressId')
@@ -122,7 +118,7 @@ export class ProgressController {
     @Param('progressId', ParseUUIDPipe) progressId: string,
     @UploadedFiles(progressPhotosPipe()) photos: Express.Multer.File[],
   ) {
-    return this.progressPhotosService.add(project.id, progressId, photos);
+    return this.addProgressPhotos.execute(project.id, progressId, photos);
   }
 
   // Los nombres son UUID: una foto nunca cambia, así que el teléfono puede guardarla en caché.
@@ -133,7 +129,7 @@ export class ProgressController {
     @Param('progressId', ParseUUIDPipe) progressId: string,
     @Param('photoId', ParseUUIDPipe) photoId: string,
   ) {
-    return this.progressPhotosService.getFile(project.id, progressId, photoId);
+    return this.progressService.getPhotoFile(project.id, progressId, photoId);
   }
 
   @Delete(':progressId/photos/:photoId')
@@ -143,6 +139,6 @@ export class ProgressController {
     @Param('progressId', ParseUUIDPipe) progressId: string,
     @Param('photoId', ParseUUIDPipe) photoId: string,
   ) {
-    return this.progressPhotosService.remove(project.id, progressId, photoId);
+    return this.removeProgressPhoto.execute(project.id, progressId, photoId);
   }
 }

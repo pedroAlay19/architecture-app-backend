@@ -8,15 +8,18 @@ import { toProgressEntryResponse } from '../mappers/progress-entry.mapper';
 
 export const PROGRESS_ENTRY_RELATIONS = { budgetItem: true, recordedBy: true, photos: true } as const;
 
+// Lecturas de un avance dentro de la transacción de un caso de uso del módulo.
 @Injectable()
 export class ProgressEntryLookup {
   findActiveInProject(
     projectId: string,
     progressId: string,
     manager: EntityManager,
+    lock = false,
   ): Promise<ProgressEntry | null> {
     return manager.findOne(ProgressEntry, {
       where: { id: progressId, project: { id: projectId }, isActive: true },
+      ...(lock && { lock: { mode: 'pessimistic_write' as const } }),
     });
   }
 
