@@ -8,7 +8,8 @@ import { MESSAGES } from '../common/constants/messages.constants';
 import { ProjectAccessLookup } from '../projects/lookups/project-access.lookup';
 import { toCategoryEntities } from './utils/budget.utils';
 
-const FOREIGN_KEY_VIOLATION = '23503';
+// ON DELETE RESTRICT reports 23001; NO ACTION reports 23503.
+const REFERENCED_ROW_ERRORS = new Set(['23001', '23503']);
 
 @Injectable()
 export class BudgetService {
@@ -59,8 +60,8 @@ export class BudgetService {
     try {
       await this.budgetCategoryRepository.delete(categories.map((c) => c.id));
     } catch (error) {
-      // progress_entries.budgetItemId usa ON DELETE RESTRICT: un rubro con avances no se borra.
-      if ((error as { code?: string }).code === FOREIGN_KEY_VIOLATION) {
+      // Un rubro con avances no se borra: progress_entries.budgetItemId lo protege.
+      if (REFERENCED_ROW_ERRORS.has((error as { code?: string }).code ?? '')) {
         throw new ConflictException(MESSAGES.RULES.BUDGET_HAS_PROGRESS);
       }
       throw error;

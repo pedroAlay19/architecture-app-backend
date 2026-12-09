@@ -10,6 +10,7 @@ import request from 'supertest';
 import { DataSource } from 'typeorm';
 
 import { User } from '../auth/entities/user.entity';
+import { MESSAGES } from '../common/constants/messages.constants';
 import { ResponseInterceptor } from '../common/interceptors/response.interceptor';
 import { DtoValidationPipe } from '../common/pipes/dto-validation.pipe';
 import { Project } from '../projects/entities/project.entity';
@@ -186,5 +187,15 @@ describe('Project and budget routes', () => {
       .set('Authorization', 'Bearer ' + ownerToken)
       .expect(200);
     expect(categoryRepository.delete).toHaveBeenCalledWith(['category-id']);
+  });
+
+  it('rejects deleting a budget whose items have progress entries', async () => {
+    categoryRepository.find.mockResolvedValue([{ id: 'category-id' }]);
+    categoryRepository.delete.mockRejectedValueOnce(Object.assign(new Error('restrict'), { code: '23001' }));
+
+    const response = await request(server).delete(projectUrl + '/budget')
+      .set('Authorization', 'Bearer ' + ownerToken)
+      .expect(409);
+    expect(response.body).toMatchObject({ message: MESSAGES.RULES.BUDGET_HAS_PROGRESS });
   });
 });
