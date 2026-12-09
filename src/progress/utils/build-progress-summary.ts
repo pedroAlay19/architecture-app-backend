@@ -1,4 +1,4 @@
-import { round2 } from '../../budget/utils/money';
+import { round2 } from '../../common/utils/money';
 import type { BudgetTree, BudgetTreeCategory, BudgetTreeItem } from '../../budget/interfaces/budget-tree.interface';
 import type { Project } from '../../projects/entities/project.entity';
 import type {
@@ -6,7 +6,7 @@ import type {
   ProgressSummaryCategory,
   ProgressSummaryItem,
 } from '../interfaces/progress-summary.interface';
-import { averageCappedPercent, itemProgressPercent } from './progress-percent';
+import { averageCappedPercent, itemProgressPercent } from '../../common/utils/progress-percent';
 
 export function buildProgressSummary(
   project: Project,

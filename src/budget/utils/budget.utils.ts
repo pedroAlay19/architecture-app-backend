@@ -1,5 +1,5 @@
 import { CreateBudgetCategoryDto } from '../dto/create-budget-category.dto';
-import { itemTotal, round2, round4 } from './money';
+import { itemTotal, round2, round4 } from '../../common/utils/money';
 
 // Convierte lo que llega del cliente en lo que se guarda
 export const toCategoryEntities = (categories: CreateBudgetCategoryDto[]) =>

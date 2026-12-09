@@ -1,4 +1,4 @@
-import { round2 } from '../../budget/utils/money';
+import { round2 } from './money';
 
 const FULL_PROGRESS_PERCENT = 100;
 

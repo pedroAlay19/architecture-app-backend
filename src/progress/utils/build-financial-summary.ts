@@ -1,4 +1,4 @@
-import { itemTotal, round2 } from '../../budget/utils/money';
+import { itemTotal, round2 } from '../../common/utils/money';
 import type { BudgetTree, BudgetTreeCategory } from '../../budget/interfaces/budget-tree.interface';
 import type { FinancialCategory, FinancialSummary } from '../interfaces/financial-summary.interface';
 

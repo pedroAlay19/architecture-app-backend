@@ -8,6 +8,7 @@ import { Repository } from 'typeorm';
 import { User } from '../auth/entities/user.entity';
 import { BudgetLookup } from '../budget/lookups/budget.lookup';
 import { buildPagination } from '../common/utils/paginate.util';
+import { isPgError, PG_ERROR } from '../common/utils/postgres-error.util';
 import { PROJECT_LIST_ORDER } from './constants/project-list.constants';
 import { buildProjectFilters } from './utils/build-project-filters';
 import type { PaginatedResult } from '../common/interfaces/paginated-result.interface';
@@ -59,7 +60,7 @@ export class ProjectsService {
       return { id: saved.id };
     } catch (error) {
       // Dos reintentos simultáneos con el mismo id: el segundo choca con la PK.
-      if (id && (error as { code?: string }).code === '23505') {
+      if (id && isPgError(error, PG_ERROR.UNIQUE_VIOLATION)) {
         const existing = await this.findOwnedById(id, contractor);
         if (existing) return { id: existing.id };
       }

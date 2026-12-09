@@ -12,7 +12,7 @@ import {
 import { UNITS, Unit } from './constants/units';
 import { BudgetPreview, PreviewCategory } from './interfaces/budget-preview.interface';
 import { normalize, readCell, toNumber, toText } from './utils/excel-cell.utils';
-import { itemTotal, round2, round4 } from './utils/money';
+import { itemTotal, round2, round4 } from '../common/utils/money';
 import { MESSAGES } from '../common/constants/messages.constants';
 
 @Injectable()

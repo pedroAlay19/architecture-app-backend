@@ -1,6 +1,6 @@
 import type { PlannedItem } from '../../budget/interfaces/planned-item.interface';
-import { round2 } from '../../budget/utils/money';
-import { averageCappedPercent, itemProgressPercent } from '../../progress/utils/progress-percent';
+import { round2 } from '../../common/utils/money';
+import { averageCappedPercent, itemProgressPercent } from '../../common/utils/progress-percent';
 import type { Project } from '../entities/project.entity';
 import type { ProjectOverview } from '../interfaces/project-overview.interface';
 

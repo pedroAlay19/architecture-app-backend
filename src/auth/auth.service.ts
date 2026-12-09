@@ -5,6 +5,7 @@ import * as bcrypt from 'bcrypt';
 import { Repository } from 'typeorm';
 
 import { MESSAGES } from '../common/constants/messages.constants';
+import { isPgError, PG_ERROR } from '../common/utils/postgres-error.util';
 import { CreateUserDto, LoginUserDto } from './dto';
 import { User } from './entities/user.entity';
 import type { JwtPayload } from './interfaces/jwt-payload.interface';
@@ -12,7 +13,6 @@ import type { NewAccount } from './interfaces/new-account.interface';
 import { ValidRoles } from './interfaces/valid-roles';
 
 const PASSWORD_SALT_ROUNDS = 10;
-const UNIQUE_VIOLATION = '23505';
 
 @Injectable()
 export class AuthService {
@@ -68,7 +68,7 @@ export class AuthService {
 }
 
 function rejectDuplicateEmail(error: unknown): never {
-  if (typeof error === 'object' && error !== null && 'code' in error && error.code === UNIQUE_VIOLATION) {
+  if (isPgError(error, PG_ERROR.UNIQUE_VIOLATION)) {
     throw new BadRequestException(MESSAGES.COMMON.ALREADY_EXISTS);
   }
   throw error;

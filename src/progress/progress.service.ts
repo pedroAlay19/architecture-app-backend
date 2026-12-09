@@ -5,7 +5,7 @@ import { Repository } from 'typeorm';
 import type { User } from '../auth/entities/user.entity';
 import { ValidRoles } from '../auth/interfaces/valid-roles';
 import { BudgetLookup } from '../budget/lookups/budget.lookup';
-import { round2 } from '../budget/utils/money';
+import { round2 } from '../common/utils/money';
 import { MESSAGES } from '../common/constants/messages.constants';
 import type { PaginatedResult } from '../common/interfaces/paginated-result.interface';
 import { buildPagination } from '../common/utils/paginate.util';

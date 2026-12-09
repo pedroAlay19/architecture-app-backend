@@ -1,5 +1,5 @@
 import { sumItems } from '../utils/budget.utils';
-import { itemTotal, round2 } from '../utils/money';
+import { itemTotal, round2 } from '../../common/utils/money';
 import type { BudgetCategory } from '../entities/budget-category.entity';
 import type { BudgetTree, BudgetTreeCategory } from '../interfaces/budget-tree.interface';
 

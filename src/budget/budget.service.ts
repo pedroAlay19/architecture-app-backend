@@ -3,12 +3,10 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 
 import { MESSAGES } from '../common/constants/messages.constants';
+import { isPgError, PG_ERROR } from '../common/utils/postgres-error.util';
 import { BudgetCategory } from './entities/budget-category.entity';
 import { BudgetItem } from './entities/budget-item.entity';
 import type { BudgetItemResponse } from './interfaces/budget-item-response.interface';
-
-// ON DELETE RESTRICT reports 23001; NO ACTION reports 23503.
-const REFERENCED_ROW_ERRORS = new Set(['23001', '23503']);
 
 @Injectable()
 export class BudgetService {
@@ -43,7 +41,7 @@ export class BudgetService {
       await this.budgetCategoryRepository.delete(categories.map((category) => category.id));
     } catch (error) {
       // Un rubro con avances no se borra: progress_entries.budgetItemId lo protege.
-      if (REFERENCED_ROW_ERRORS.has((error as { code?: string }).code ?? '')) {
+      if (isPgError(error, PG_ERROR.RESTRICT_VIOLATION, PG_ERROR.FOREIGN_KEY_VIOLATION)) {
         throw new ConflictException(MESSAGES.RULES.BUDGET_HAS_PROGRESS);
       }
       throw error;
