@@ -12,7 +12,6 @@ import {
   UploadedFiles,
   UseInterceptors,
 } from '@nestjs/common';
-import { FilesInterceptor } from '@nestjs/platform-express';
 
 import { GetUser } from '../auth/decorators/get-user.decorator';
 import { RoleProtected } from '../auth/decorators/role-protected.decorator';
@@ -27,12 +26,10 @@ import { CreateProgressEntryDto } from './dto/create-progress-entry.dto';
 import { FindProgressQueryDto } from './dto/find-progress-query.dto';
 import { FindRecordableItemsQueryDto } from './dto/find-recordable-items-query.dto';
 import { UpdateProgressEntryDto } from './dto/update-progress-entry.dto';
-import { MAX_PHOTO_SIZE_BYTES, MAX_PHOTOS_PER_ENTRY } from './constants/progress-photos.constants';
+import { progressPhotosInterceptor } from './interceptors/progress-photos.interceptor';
 import { progressPhotosPipe } from './pipes/progress-photos.pipe';
 import { ProgressService } from './progress.service';
-import { AddProgressPhotosUseCase } from './use-cases/add-progress-photos.use-case';
 import { RegisterProgressEntryUseCase } from './use-cases/register-progress-entry.use-case';
-import { RemoveProgressPhotoUseCase } from './use-cases/remove-progress-photo.use-case';
 import { UpdateProgressEntryUseCase } from './use-cases/update-progress-entry.use-case';
 import { VoidProgressEntryUseCase } from './use-cases/void-progress-entry.use-case';
 
@@ -44,14 +41,19 @@ export class ProgressController {
     private readonly registerProgressEntry: RegisterProgressEntryUseCase,
     private readonly updateProgressEntry: UpdateProgressEntryUseCase,
     private readonly voidProgressEntry: VoidProgressEntryUseCase,
-    private readonly addProgressPhotos: AddProgressPhotosUseCase,
-    private readonly removeProgressPhoto: RemoveProgressPhotoUseCase,
   ) {}
 
+  // Acepta JSON o multipart con el campo `photos` (opcional).
   @Post()
   @ResponseMessage(MESSAGES.COMMON.CREATED)
-  create(@CurrentProject() project: Project, @GetUser() recordedBy: User, @Body() dto: CreateProgressEntryDto) {
-    return this.registerProgressEntry.execute(project.id, recordedBy, dto);
+  @UseInterceptors(progressPhotosInterceptor())
+  create(
+    @CurrentProject() project: Project,
+    @GetUser() recordedBy: User,
+    @Body() dto: CreateProgressEntryDto,
+    @UploadedFiles(progressPhotosPipe()) photos: Express.Multer.File[] = [],
+  ) {
+    return this.registerProgressEntry.execute(project.id, recordedBy, dto, photos);
   }
 
   @Get()
@@ -92,31 +94,23 @@ export class ProgressController {
     return this.progressService.findOne(project.id, progressId);
   }
 
+  // Acepta JSON o multipart: `removedPhotoIds` quita fotos y `photos` agrega nuevas.
   @Patch(':progressId')
   @ResponseMessage(MESSAGES.COMMON.UPDATED)
+  @UseInterceptors(progressPhotosInterceptor())
   update(
     @CurrentProject() project: Project,
     @Param('progressId', ParseUUIDPipe) progressId: string,
     @Body() dto: UpdateProgressEntryDto,
+    @UploadedFiles(progressPhotosPipe()) photos: Express.Multer.File[] = [],
   ) {
-    return this.updateProgressEntry.execute(project.id, progressId, dto);
+    return this.updateProgressEntry.execute(project.id, progressId, dto, photos);
   }
 
   @Delete(':progressId')
   @ResponseMessage(MESSAGES.COMMON.DEACTIVATED)
   deactivate(@CurrentProject() project: Project, @Param('progressId', ParseUUIDPipe) progressId: string) {
     return this.voidProgressEntry.execute(project.id, progressId);
-  }
-
-  @Post(':progressId/photos')
-  @ResponseMessage(MESSAGES.COMMON.CREATED)
-  @UseInterceptors(FilesInterceptor('photos', MAX_PHOTOS_PER_ENTRY, { limits: { fileSize: MAX_PHOTO_SIZE_BYTES } }))
-  addPhotos(
-    @CurrentProject() project: Project,
-    @Param('progressId', ParseUUIDPipe) progressId: string,
-    @UploadedFiles(progressPhotosPipe()) photos: Express.Multer.File[],
-  ) {
-    return this.addProgressPhotos.execute(project.id, progressId, photos);
   }
 
   // Los nombres son UUID: una foto nunca cambia, así que el teléfono puede guardarla en caché.
@@ -128,15 +122,5 @@ export class ProgressController {
     @Param('photoId', ParseUUIDPipe) photoId: string,
   ) {
     return this.progressService.getPhotoFile(project.id, progressId, photoId);
-  }
-
-  @Delete(':progressId/photos/:photoId')
-  @ResponseMessage(MESSAGES.COMMON.DELETED)
-  removePhoto(
-    @CurrentProject() project: Project,
-    @Param('progressId', ParseUUIDPipe) progressId: string,
-    @Param('photoId', ParseUUIDPipe) photoId: string,
-  ) {
-    return this.removeProgressPhoto.execute(project.id, progressId, photoId);
   }
 }

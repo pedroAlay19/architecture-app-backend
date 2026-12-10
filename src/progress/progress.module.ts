@@ -11,9 +11,7 @@ import { ProgressLookup } from './lookups/progress.lookup';
 import { ProgressController } from './progress.controller';
 import { ProgressService } from './progress.service';
 import { PhotoStorageService } from './services/photo-storage.service';
-import { AddProgressPhotosUseCase } from './use-cases/add-progress-photos.use-case';
 import { RegisterProgressEntryUseCase } from './use-cases/register-progress-entry.use-case';
-import { RemoveProgressPhotoUseCase } from './use-cases/remove-progress-photo.use-case';
 import { UpdateProgressEntryUseCase } from './use-cases/update-progress-entry.use-case';
 import { VoidProgressEntryUseCase } from './use-cases/void-progress-entry.use-case';
 
@@ -28,8 +26,6 @@ import { VoidProgressEntryUseCase } from './use-cases/void-progress-entry.use-ca
     RegisterProgressEntryUseCase,
     UpdateProgressEntryUseCase,
     VoidProgressEntryUseCase,
-    AddProgressPhotosUseCase,
-    RemoveProgressPhotoUseCase,
   ],
   exports: [ProgressLookup],
 })

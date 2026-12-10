@@ -3,9 +3,10 @@ import { BadRequestException, FileTypeValidator, MaxFileSizeValidator, ParseFile
 import { MESSAGES } from '../../common/constants/messages.constants';
 import { MAX_PHOTO_SIZE_BYTES, PHOTO_MIME_TYPES } from '../constants/progress-photos.constants';
 
-// FileTypeValidator revisa el contenido del archivo, no solo el tipo que declara el cliente.
+// Las fotos son opcionales. FileTypeValidator revisa el contenido del archivo, no solo el tipo que declara el cliente.
 export const progressPhotosPipe = () =>
   new ParseFilePipe({
+    fileIsRequired: false,
     validators: [
       new FileTypeValidator({ fileType: PHOTO_MIME_TYPES }),
       new MaxFileSizeValidator({ maxSize: MAX_PHOTO_SIZE_BYTES }),

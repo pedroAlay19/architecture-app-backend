@@ -19,6 +19,17 @@ export class PhotoStorageService implements OnModuleInit {
     return fileName;
   }
 
+  // Escribe los archivos, ejecuta `work` con sus nombres y los borra si `work` falla.
+  async withWrittenFiles<T>(files: Express.Multer.File[], work: (fileNames: string[]) => Promise<T>): Promise<T> {
+    const fileNames = await Promise.all(files.map((file) => this.write(file)));
+    try {
+      return await work(fileNames);
+    } catch (error) {
+      await this.remove(fileNames);
+      throw error;
+    }
+  }
+
   stream(fileName: string, type: string, length: number): StreamableFile {
     return new StreamableFile(createReadStream(join(PHOTOS_DIR, fileName)), { type, length });
   }

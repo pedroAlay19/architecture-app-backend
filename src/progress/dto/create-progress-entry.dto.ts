@@ -1,9 +1,12 @@
+import { Type } from 'class-transformer';
 import { IsDateString, IsNumber, IsOptional, IsPositive, IsString, IsUUID, Max, Min, MinLength } from 'class-validator';
 
+// Llega como JSON o como multipart con fotos: en multipart los números vienen como texto.
 export class CreateProgressEntryDto {
   @IsUUID('4')
   budgetItemId: string;
 
+  @Type(() => Number)
   @IsNumber({ maxDecimalPlaces: 2 })
   @IsPositive()
   quantity: number;
@@ -16,11 +19,13 @@ export class CreateProgressEntryDto {
   @MinLength(1)
   notes?: string;
 
+  @Type(() => Number)
   @IsNumber({ maxDecimalPlaces: 7 })
   @Min(-90)
   @Max(90)
   latitude: number;
 
+  @Type(() => Number)
   @IsNumber({ maxDecimalPlaces: 7 })
   @Min(-180)
   @Max(180)
