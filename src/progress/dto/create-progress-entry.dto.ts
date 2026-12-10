@@ -3,6 +3,11 @@ import { IsDateString, IsNumber, IsOptional, IsPositive, IsString, IsUUID, Max, 
 
 // Llega como JSON o como multipart con fotos: en multipart los números vienen como texto.
 export class CreateProgressEntryDto {
+  // Lo genera el teléfono: si un reintento repite el id, el avance no se duplica.
+  @IsOptional()
+  @IsUUID('4')
+  id?: string;
+
   @IsUUID('4')
   budgetItemId: string;
 

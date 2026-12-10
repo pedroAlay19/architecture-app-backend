@@ -23,6 +23,13 @@ export class ProgressEntryLookup {
     });
   }
 
+  findWithOwner(progressId: string, manager: EntityManager): Promise<ProgressEntry | null> {
+    return manager.findOne(ProgressEntry, {
+      where: { id: progressId },
+      relations: { project: true, recordedBy: true },
+    });
+  }
+
   async getResponse(projectId: string, progressId: string, manager: EntityManager): Promise<ProgressEntryResponse> {
     const entry = await manager.findOne(ProgressEntry, {
       where: { id: progressId },
