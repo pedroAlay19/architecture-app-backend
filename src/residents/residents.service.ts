@@ -30,11 +30,10 @@ export class ResidentsService {
     return buildResidentDirectory(created, projects, lastProgress);
   }
 
-  // Disponible: residente propio sin ninguna obra activa asignada, de cualquier arquitecto.
+  // Disponible: cualquier residente activo propio. Un residente puede estar a cargo de varias obras.
   async findAvailable(architectId: string): Promise<ResidentContactResponse[]> {
     const residents = await this.userLookup.findResidentsCreatedBy(architectId);
-    const busy = await this.projectResidentLookup.findBusyResidentIds(residents.map((resident) => resident.id));
-    return residents.filter((resident) => !busy.has(resident.id)).map(toResidentContactResponse);
+    return residents.map(toResidentContactResponse);
   }
 
   // Mismo alcance que el directorio: residentes creados por el arquitecto o asignados a sus obras activas.
