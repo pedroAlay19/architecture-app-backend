@@ -11,7 +11,7 @@ export class CreateResidentUseCase {
 
   // El residente queda ligado al arquitecto que lo crea y empieza sin obras.
   async execute(architectId: string, dto: CreateResidentDto): Promise<ResidentResponse> {
-    const resident = await this.authService.createAccount({
+    const resident = await this.authService.create({
       email: dto.email,
       fullName: dto.fullName,
       password: dto.password,

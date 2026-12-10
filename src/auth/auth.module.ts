@@ -8,6 +8,9 @@ import { JwtModule } from '@nestjs/jwt';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { JwtStrategy } from './strategies/jwt.strategy';
 import { UserLookup } from './lookups/user.lookup';
+import { AuthSessionService } from './services/auth-session.service';
+import { LoginUserUseCase } from './use-cases/login-user.use-case';
+import { RegisterUserUseCase } from './use-cases/register-user.use-case';
 
 @Module({
   imports: [
@@ -28,7 +31,7 @@ import { UserLookup } from './lookups/user.lookup';
     }),
   ],
   controllers: [AuthController],
-  providers: [AuthService, JwtStrategy, UserLookup],
+  providers: [AuthService, AuthSessionService, RegisterUserUseCase, LoginUserUseCase, JwtStrategy, UserLookup],
   exports: [JwtStrategy, PassportModule, JwtModule, AuthService, UserLookup],
 })
 export class AuthModule {}
