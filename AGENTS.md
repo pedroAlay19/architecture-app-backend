@@ -16,6 +16,7 @@ Este archivo aplica al repositorio `architecture-app-backend`. El backend usa Ne
 | --- | --- |
 | `<feature>.module.ts` | Registra controladores y providers. Exporta solo las dependencias que usan otros módulos. |
 | `<feature>.controller.ts` | Define rutas, permisos y mensajes de éxito. Recibe parámetros, DTOs y archivos. Delega la operación. |
+| `controllers/<resource>.controller.ts` | Cuando el módulo atiende varios recursos o subrecursos, un controlador por cada uno, por ejemplo avances, resúmenes y fotos. Las rutas fijas se registran en el módulo antes que las de `:id`. |
 | `<feature>.service.ts` | Operaciones de la entidad del módulo. Usa su repositorio y las consultas exportadas que necesite. |
 | `services/<responsibility>.service.ts` | Provider de Nest para una responsabilidad interna concreta del módulo, como la lectura incremental de proyectos. |
 | `use-cases/<action>.use-case.ts` | Una acción de usuario por clase. Expone `execute()` y coordina las reglas, sus dependencias y, si corresponde, su transacción. |
