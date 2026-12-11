@@ -20,6 +20,7 @@ export interface ProgressSummaryCategory {
 
 // Sin montos: lo consumen el arquitecto y el residente en la pantalla de la obra.
 export interface ProgressSummary {
-  project: Pick<Project, 'name' | 'location'>;
+  // startDate permite al cliente validar la fecha de un avance sin conexión.
+  project: Pick<Project, 'name' | 'location' | 'startDate'>;
   categories: ProgressSummaryCategory[];
 }

@@ -16,7 +16,7 @@ export function buildProgressSummary(
   const categories = budget.categories.map((category) => toCategorySummary(category, executedByItem));
 
   return {
-    project: { name: project.name, location: project.location },
+    project: { name: project.name, location: project.location, startDate: project.startDate },
     categories,
   };
 }
