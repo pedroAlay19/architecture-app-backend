@@ -1,7 +1,8 @@
 import { Module } from '@nestjs/common';
 import { ProgressModule } from '../progress/progress.module';
 import { ProjectsService } from './projects.service';
-import { ProjectsController } from './projects.controller';
+import { ProjectResidentController } from './controllers/project-resident.controller';
+import { ProjectsController } from './controllers/projects.controller';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { Project } from './entities/project.entity';
 import { AuthModule } from '../auth/auth.module';
@@ -12,7 +13,7 @@ import { RemoveProjectResidentUseCase } from './use-cases/remove-project-residen
 
 @Module({
   imports: [TypeOrmModule.forFeature([Project]), AuthModule, ProjectAccessModule, BudgetModule, ProgressModule],
-  controllers: [ProjectsController],
+  controllers: [ProjectsController, ProjectResidentController],
   providers: [ProjectsService, AssignProjectResidentUseCase, RemoveProjectResidentUseCase],
 })
 export class ProjectsModule {}
