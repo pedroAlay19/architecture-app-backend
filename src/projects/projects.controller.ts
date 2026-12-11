@@ -12,8 +12,6 @@ import { MESSAGES } from '../common/constants/messages.constants';
 import { ValidRoles } from '../auth/interfaces/valid-roles';
 import { ProjectAuth } from './decorators/project-auth.decorator';
 import { CurrentProject } from './decorators/current-project.decorator';
-import { SyncProjectsQueryDto } from './dto/sync-projects-query.dto';
-import { ProjectSyncService } from './services/project-sync.service';
 import { AssignResidentDto } from './dto/assign-resident.dto';
 import { AssignProjectResidentUseCase } from './use-cases/assign-project-resident.use-case';
 import { RemoveProjectResidentUseCase } from './use-cases/remove-project-resident.use-case';
@@ -22,7 +20,6 @@ import { RemoveProjectResidentUseCase } from './use-cases/remove-project-residen
 export class ProjectsController {
   constructor(
     private readonly projectsService: ProjectsService,
-    private readonly projectSyncService: ProjectSyncService,
     private readonly assignProjectResident: AssignProjectResidentUseCase,
     private readonly removeProjectResident: RemoveProjectResidentUseCase,
   ) {}
@@ -39,13 +36,6 @@ export class ProjectsController {
   @ResponseMessage(MESSAGES.COMMON.FOUND)
   findAll(@GetUser() contractor: User, @Query() query: FindProjectsQueryDto) {
     return this.projectsService.findAll(contractor, query);
-  }
-
-  @Get('sync')
-  @Auth(ValidRoles.architect)
-  @ResponseMessage(MESSAGES.COMMON.FOUND)
-  syncList(@GetUser() contractor: User, @Query() query: SyncProjectsQueryDto) {
-    return this.projectSyncService.syncList(contractor.id, query.since);
   }
 
   // Debe declararse antes de ':projectId' para que Nest no la tome como id.
