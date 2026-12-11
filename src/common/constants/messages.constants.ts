@@ -32,5 +32,7 @@ export const MESSAGES = {
     PROGRESS_PHOTO_REQUIRED: 'Sube fotos JPG, PNG o WebP de hasta 5 MB',
     TOO_MANY_PROGRESS_PHOTOS: (max: number) => `Un avance admite como máximo ${max} fotos`,
     INVALID_LOCATION_COORDINATES: 'Las coordenadas de ubicación no son válidas',
+    INVALID_PUSH_TOKEN: 'El token de notificaciones push no es válido',
+    INVALID_PUSH_PLATFORM: 'La plataforma de notificaciones push no es válida',
   },
 } as const;
