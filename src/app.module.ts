@@ -7,6 +7,7 @@ import { BudgetModule } from './budget/budget.module';
 import { CommonModule } from './common/common.module';
 import { ProgressModule } from './progress/progress.module';
 import { ResidentsModule } from './residents/residents.module';
+import { NotificationsModule } from './notifications/notifications.module';
 
 @Module({
   imports: [
@@ -26,6 +27,7 @@ import { ResidentsModule } from './residents/residents.module';
     BudgetModule,
     ProgressModule,
     ResidentsModule,
+    NotificationsModule,
     CommonModule,
   ],
   controllers: [],
